@@ -161,7 +161,7 @@ dialog::backdrop{background:rgba(10,10,10,.94)}
 .lbbtns button{min-width:48px;min-height:48px;border:1px solid #555;background:#1b1b1b;color:#fff;font:600 18px "Archivo",sans-serif;cursor:pointer}
 .lbbtns button:focus-visible{outline:3px solid #8ea2ff}
 @media(max-width:900px){.book{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.hero{height:auto;min-height:0;overflow:visible}.hero .ph{position:relative;inset:auto;aspect-ratio:var(--hr,16/9);max-height:75svh;overflow:hidden}.hero .ph::after{display:none}.hero .cap{position:static;padding:22px max(5vw,16px) 8px;max-width:none}.hero h1{font-size:clamp(40px,12vw,56px);text-shadow:none}.hero p{text-shadow:none}}
+@media(max-width:700px){.hero{height:clamp(540px,calc(100svh - 110px),760px);min-height:0}.hero .ph img{object-position:66% 100%}.hero .ph::after{background:linear-gradient(to bottom,rgba(0,0,0,.6),rgba(0,0,0,.25) 38%,rgba(0,0,0,0) 55%)}.hero .cap{top:22px;bottom:auto;max-width:none}.hero h1{font-size:clamp(40px,12vw,56px);margin-bottom:10px}.hero p{font-size:17px;margin-bottom:16px}}
 @media(max-width:720px){.about,.ig .in{grid-template-columns:minmax(0,1fr)}.hero .label{display:none}}
 @media(max-width:600px){nav{gap:2px 16px}nav a{font-size:14px}form{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}.wall{columns:1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tile .ph{transition:none}}
