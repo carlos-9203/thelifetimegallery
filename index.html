@@ -38,7 +38,7 @@ nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:8px 0}
 nav a:hover{color:var(--acc)}
 .hero{position:relative;width:100%;height:min(calc(100svh - 56px),860px);min-height:440px;overflow:hidden;background:#000}
 .hero .ph{position:absolute;inset:0}
-.hero .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 88%}
+.hero .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 95%}
 .hero .ph svg{position:absolute;inset:0}
 .hero .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0) 55%)}
 .hero .cap{position:absolute;z-index:1;left:max(5vw,16px);right:max(5vw,16px);bottom:clamp(24px,5vw,56px);color:#fff;max-width:760px}
@@ -321,7 +321,7 @@ function renderAll(list,isSample){
   const heroPh=document.getElementById('heroPh');
   // En el móvil la portada toma la proporción de la foto para verla entera (--hr).
   document.getElementById('inicio').style.setProperty('--hr',hero.src&&hero.w&&hero.h?`${hero.w}/${hero.h}`:'16/9');
-  heroPh.innerHTML=hero.src?`<img class="main" src="${esc(hero.src)}" alt="${esc(title(hero))}" width="${hero.w}" height="${hero.h}">`:scene('sea','dusk',101,1600,900);
+  heroPh.innerHTML=hero.src?`<img class="main" src="${esc(hero.id===PORTADA?'portada.jpg':hero.src)}" alt="${esc(title(hero))}" width="${hero.w}" height="${hero.h}">`:scene('sea','dusk',101,1600,900);
   document.getElementById('heroLabel').innerHTML=`<b>${esc(title(hero))}</b><br><i>${esc(when(hero))}</i>`;
   document.getElementById('strip').innerHTML=photos.slice(0,10).map(o=>`<a href="${esc(o.enlace||'https://www.instagram.com/thelifetimegallery/')}" aria-label="${esc(title(o))} en Instagram"><div class="ph">${art(o,600,600)}</div></a>`).join('');
 }

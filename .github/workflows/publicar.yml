@@ -103,7 +103,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html photos.json reservas.json colaboraciones.json photos _site/
-          for f in sobre-mi.jpg favicon.png CNAME; do [ -f "$f" ] && cp "$f" _site/ || true; done
+          for f in sobre-mi.jpg portada.jpg favicon.png CNAME; do [ -f "$f" ] && cp "$f" _site/ || true; done
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
