@@ -18,13 +18,15 @@ const OUT = 'photos.json';
 const DIR = 'photos';
 const VIDEO_MAX_MB = 50; // vídeos más grandes (ya comprimidos) se descartan
 
-// Hashtag (sin #, en minúsculas) -> categoría de la galería. Edítalo a tu gusto.
-const CATEGORIAS = {
-  paisaje: 'Paisaje', landscape: 'Paisaje', landscapephotography: 'Paisaje', mar: 'Paisaje', montaña: 'Paisaje', atardecer: 'Paisaje', sunset: 'Paisaje',
-  ciudad: 'Ciudad', city: 'Ciudad', street: 'Ciudad', streetphotography: 'Ciudad', urbano: 'Ciudad', arquitectura: 'Ciudad', architecture: 'Ciudad',
-  retrato: 'Retrato', portrait: 'Retrato', portraitphotography: 'Retrato', retratos: 'Retrato',
-  naturaleza: 'Naturaleza', nature: 'Naturaleza', wildlife: 'Naturaleza', flores: 'Naturaleza', animales: 'Naturaleza', macro: 'Naturaleza'
-};
+// Reglas de categorías: categorias.json (la primera que coincida gana; si ninguna, "Otras").
+const normal = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let REGLAS = [];
+try { REGLAS = JSON.parse(await fs.readFile('categorias.json', 'utf8')).categorias || []; } catch { console.warn('No hay categorias.json: todo irá a "Otras".'); }
+export function categoriaDe(texto) {
+  const t = normal(texto);
+  for (const r of REGLAS) if ((r.palabras || []).some(p => p && t.includes(normal(p)))) return r.nombre;
+  return 'Otras';
+}
 
 if (!TOKEN) {
   console.log('No hay IG_TOKEN: no se sincroniza nada (la web se publica con las fotos que ya hay).');
@@ -54,8 +56,7 @@ function imageSize(b) {
 }
 
 function datosDelTexto(caption = '') {
-  const tags = [...caption.matchAll(/#([\p{L}\p{N}_]+)/gu)].map(m => m[1].toLowerCase());
-  const categoria = tags.map(t => CATEGORIAS[t]).find(Boolean) || 'Otras';
+  const categoria = categoriaDe(caption);
   const primera = caption.split('\n').map(l => l.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/@[\w.]+/g, '').trim()).find(Boolean) || '';
   const titulo = primera.length > 80 ? primera.slice(0, 77).replace(/\s+\S*$/, '') + '…' : primera;
   return { titulo, categoria };
@@ -177,6 +178,7 @@ for (const post of posts) {
     fotos,
     titulo: previa?.tituloFijo ? previa.titulo : titulo,
     categoria: previa?.categoriaFija ? previa.categoria : categoria,
+    texto: post.caption || '',
     fecha: post.timestamp,
     enlace: post.permalink,
     tipo: post.media_type

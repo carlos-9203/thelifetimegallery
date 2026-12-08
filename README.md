@@ -26,7 +26,7 @@ Además de Instagram, puedes añadir fotos directamente: entra en la carpeta `su
 
 ## Personalizar
 
-- **Categorías**: se asignan por hashtag (`#paisaje`, `#retrato`, `#streetphotography`…). Edita la lista `CATEGORIAS` al principio de `scripts/sync-instagram.mjs`.
+- **Categorías**: se asignan por palabras y emojis del texto de cada publicación según `categorias.json` (la primera categoría que coincida gana; si ninguna, "Otras"). Edita ese archivo para cambiarlas o añadir nuevas.
 - **Título de cada foto**: es la primera línea del texto de la publicación, sin hashtags. Para fijar otro, edita la foto en `photos.json`, cambia `titulo` y añade `"tituloFijo": true` (igual con `categoria` y `"categoriaFija": true`).
 - **Ocultar una foto**: añade `"oculta": true` a esa foto en `photos.json`.
 - **Foto de "Sobre mí"**: sube tu retrato con el nombre `sobre-mi.jpg`.

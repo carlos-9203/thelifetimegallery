@@ -1,0 +1,98 @@
+{
+ "_ayuda": "Cada publicación va a la PRIMERA categoría de la lista cuyo texto contenga alguna de sus palabras o emojis (da igual mayúsculas y tildes). Si no encaja en ninguna, va a 'Otras'. Para fijar a mano la categoría de una publicación, edítala en photos.json y añade \"categoriaFija\": true.",
+ "categorias": [
+  {
+   "nombre": "Motor",
+   "palabras": [
+    "rally",
+    "wrt",
+    "toyota",
+    "skoda",
+    "porsche",
+    "hyundai",
+    "corolla",
+    "yaris",
+    "gt3",
+    "moto",
+    "coche",
+    "circuito",
+    "motor",
+    "🏍",
+    "🚗",
+    "🏎",
+    "🏁"
+   ]
+  },
+  {
+   "nombre": "Canarias",
+   "palabras": [
+    "gran canaria",
+    "fuerteventura",
+    "lanzarote",
+    "tenerife",
+    "la palma",
+    "la gomera",
+    "el hierro",
+    "canarias",
+    "canaria"
+   ]
+  },
+  {
+   "nombre": "Viajes",
+   "palabras": [
+    "📍",
+    "🗺",
+    "viaje",
+    "travel",
+    "✈",
+    "🛫",
+    "lituania",
+    "lithuania",
+    "letonia",
+    "latvia",
+    "polonia",
+    "poland",
+    "suecia",
+    "sweden",
+    "dinamarca",
+    "hungria",
+    "austria",
+    "belgica",
+    "luxemburgo",
+    "paises bajos",
+    "holanda",
+    "amsterdam",
+    "francia",
+    "italia",
+    "alemania",
+    "portugal",
+    "londres",
+    "paris",
+    "roma"
+   ]
+  },
+  {
+   "nombre": "Naturaleza",
+   "palabras": [
+    "naturaleza",
+    "nature",
+    "paisaje",
+    "bosque",
+    "🌳",
+    "🌲",
+    "🌿",
+    "🍃",
+    "🌊",
+    "🐦",
+    "🐶",
+    "🐕",
+    "🐾",
+    "😸",
+    "🐱",
+    "🐈",
+    "🦅",
+    "🌷"
+   ]
+  }
+ ]
+}
