@@ -11,6 +11,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: pages
@@ -39,10 +40,41 @@ jobs:
           node scripts/importar-subidas.mjs
 
       - name: Descargar publicaciones nuevas de Instagram
+        id: ig
+        continue-on-error: true   # si Instagram falla, la web se publica igual con las fotos que ya hay
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           NEW_TOKEN_FILE: ${{ runner.temp }}/nuevo_token
         run: node scripts/sync-instagram.mjs
+
+      - name: Avisar si Instagram ha dejado de dar acceso
+        if: steps.ig.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITULO="⚠️ Renovar el acceso a Instagram"
+          if [ -z "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title Renovar el acceso a Instagram" --json number --jq '.[].number')" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITULO" --body "La web no ha podido leer tus publicaciones de Instagram. Lo más probable es que hayan pasado los 90 días de acceso a datos de Meta. La web sigue funcionando con las fotos que ya tenía.
+
+          **Cómo renovarlo (1 minuto):**
+          1. Entra en developers.facebook.com/tools/explorer
+          2. Aplicación de Meta: **Lifetime Gallery Web**. Permisos: instagram_basic, pages_show_list, pages_read_engagement, business_management.
+          3. Pulsa **Generate Access Token** y acepta (página The Lifetime Gallery y cuenta @thelifetimegallery).
+          4. Ve a la pestaña **Actions** → *Sincronizar Instagram y publicar la web* → **Run workflow**.
+
+          Si sigue fallando, genera una clave nueva de página (como la primera vez) y guárdala de nuevo en Settings → Secrets and variables → Actions → IG_TOKEN.
+
+          Cuando funcione, cierra este aviso."
+          fi
+
+      - name: Cerrar el aviso si Instagram vuelve a funcionar
+        if: steps.ig.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title Renovar el acceso a Instagram" --json number --jq '.[].number'); do
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Instagram vuelve a funcionar ✅"
+          done
 
       - name: Guardar el token renovado
         if: env.HAS_PAT == 'true'
