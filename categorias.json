@@ -24,6 +24,51 @@
    ]
   },
   {
+   "nombre": "Animales",
+   "palabras": [
+    "animal",
+    "animales",
+    "fauna",
+    "wildlife",
+    "perro",
+    "perrito",
+    "gato",
+    "gatito",
+    "pajaro",
+    "aguila",
+    "caballo",
+    "pato",
+    "🦅",
+    "🐦",
+    "🐶",
+    "🐕",
+    "🐩",
+    "🐾",
+    "😸",
+    "😺",
+    "😻",
+    "🐱",
+    "🐈",
+    "🐴",
+    "🐎",
+    "🐄",
+    "🐑",
+    "🐐",
+    "🦆",
+    "🦢",
+    "🦉",
+    "🐟",
+    "🐬",
+    "🐳",
+    "🦋",
+    "🐝",
+    "🦊",
+    "🐿",
+    "🦌",
+    "🐇"
+   ]
+  },
+  {
    "nombre": "Canarias",
    "palabras": [
     "gran canaria",
@@ -69,29 +114,6 @@
     "londres",
     "paris",
     "roma"
-   ]
-  },
-  {
-   "nombre": "Naturaleza",
-   "palabras": [
-    "naturaleza",
-    "nature",
-    "paisaje",
-    "bosque",
-    "🌳",
-    "🌲",
-    "🌿",
-    "🍃",
-    "🌊",
-    "🐦",
-    "🐶",
-    "🐕",
-    "🐾",
-    "😸",
-    "🐱",
-    "🐈",
-    "🦅",
-    "🌷"
    ]
   }
  ]
