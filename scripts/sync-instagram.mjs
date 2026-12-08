@@ -4,8 +4,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const API = process.env.IG_API_BASE || 'https://graph.instagram.com';
-const TOKEN = process.env.IG_TOKEN;
+const TOKEN = (process.env.IG_TOKEN || '').trim();
+// Dos tipos de clave:
+//  - "IG..."  -> API de Instagram con inicio de sesión de Instagram (graph.instagram.com)
+//  - "EAA..." -> API de Instagram con inicio de sesión de Facebook (graph.facebook.com, necesita página de Facebook)
+const FB = TOKEN.startsWith('EAA');
+const API = process.env.IG_API_BASE || (FB ? 'https://graph.facebook.com/v21.0' : 'https://graph.instagram.com');
 const MAX = Number(process.env.MAX_POSTS || 200);
 const OUT = 'photos.json';
 const DIR = 'photos';
@@ -61,7 +65,23 @@ function imagenDe(post) {
 }
 
 const campos = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}';
-let url = `${API}/me/media?fields=${encodeURIComponent(campos)}&limit=50&access_token=${encodeURIComponent(TOKEN)}`;
+// Con clave de Facebook hay que averiguar el id de la cuenta de Instagram conectada a la página.
+let cuenta = 'me';
+if (FB) {
+  cuenta = process.env.IG_USER_ID || '';
+  if (!cuenta) {
+    const tk = `access_token=${encodeURIComponent(TOKEN)}`;
+    const yo = await getJSON(`${API}/me?fields=instagram_business_account&${tk}`).catch(() => ({}));
+    cuenta = yo.instagram_business_account?.id || '';
+    if (!cuenta) {
+      const paginas = await getJSON(`${API}/me/accounts?fields=name,instagram_business_account&${tk}`);
+      cuenta = (paginas.data || []).map(p => p.instagram_business_account?.id).find(Boolean) || '';
+    }
+  }
+  if (!cuenta) throw new Error('La clave es de Facebook, pero no encuentro ninguna cuenta de Instagram conectada a tu página.');
+  console.log('Usando la API de Instagram con inicio de sesión de Facebook.');
+}
+let url = `${API}/${cuenta}/media?fields=${encodeURIComponent(campos)}&limit=50&access_token=${encodeURIComponent(TOKEN)}`;
 const posts = [];
 while (url && posts.length < MAX) {
   const page = await getJSON(url);
@@ -110,7 +130,7 @@ await fs.writeFile(OUT, JSON.stringify(lista, null, 1) + '\n');
 console.log(`Fotos nuevas: ${nuevas}. Total en la web: ${lista.length}.`);
 
 // Renovar el token (dura 60 días; renovarlo a menudo lo mantiene vivo).
-if (process.env.NEW_TOKEN_FILE) {
+if (process.env.NEW_TOKEN_FILE && !FB) {
   try {
     const r = await getJSON(`${API}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(TOKEN)}`);
     if (r.access_token) {
