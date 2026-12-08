@@ -1,6 +1,6 @@
 {
  "_ayuda": "Edita este archivo para cambiar tu disponibilidad. dias_laborables: 0=domingo, 1=lunes ... 6=sábado. En 'ocupado' pon la fecha (AAAA-MM-DD) y 'todo', 'mañana' o 'tarde', por ejemplo: \"2026-12-19\": \"todo\". En 'vacaciones', periodos completos: {\"desde\": \"2027-01-01\", \"hasta\": \"2027-01-06\"}.",
- "formspree": "",
+ "formspree": "https://formspree.io/f/xoewvyrq",
  "dias_laborables": [
   0,
   6
