@@ -31,6 +31,13 @@ jobs:
         with:
           node-version: 24
 
+      - name: Añadir las fotos de la carpeta "subir"
+        run: |
+          if find subir -type f ! -name '.*' ! -iname 'leeme*' | grep -q .; then
+            npm install --no-save --no-audit --no-fund sharp@0.33.5
+          fi
+          node scripts/importar-subidas.mjs
+
       - name: Descargar publicaciones nuevas de Instagram
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
@@ -51,9 +58,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add photos photos.json
+          git add -A photos photos.json subir
           if ! git diff --cached --quiet; then
-            git commit -m "Fotos nuevas de Instagram"
+            git commit -m "Fotos nuevas en la galería"
             git push
           fi
 

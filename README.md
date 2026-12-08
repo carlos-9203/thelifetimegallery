@@ -20,6 +20,10 @@ Las fotos quedan guardadas en el repositorio: aunque borres algo en Instagram, l
 6. **(Recomendado) Renovación automática del token**: el token caduca a los 60 días si no se renueva. Crea un token personal de GitHub (fine-grained, solo este repositorio, permiso *Secrets: Read and write*) y guárdalo como secreto `GH_PAT`. Así la web renueva el token de Instagram sola.
 7. **Primera sincronización**: pestaña Actions → "Sincronizar Instagram y publicar la web" → Run workflow.
 
+## Subir fotos a mano (carpeta "subir")
+
+Además de Instagram, puedes añadir fotos directamente: entra en la carpeta `subir/` (o en una de sus subcarpetas, que son las categorías), pulsa **Add file → Upload files**, arrastra tus fotos y pulsa **Commit changes**. En un par de minutos estarán en la web. Más detalles en `subir/LEEME.md`.
+
 ## Personalizar
 
 - **Categorías**: se asignan por hashtag (`#paisaje`, `#retrato`, `#streetphotography`…). Edita la lista `CATEGORIAS` al principio de `scripts/sync-instagram.mjs`.
