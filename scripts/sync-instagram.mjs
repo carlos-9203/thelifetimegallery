@@ -145,7 +145,8 @@ if (colabs.length && FB) {
   const porCuenta = {};
   for (const c of colabs) {
     const cod = codigo(c.enlace), user = String(c.cuenta || '').replace(/^@/, '').trim();
-    if (!cod || !user) { console.warn(`Colaboración mal escrita (falta enlace o cuenta): ${JSON.stringify(c)}`); continue; }
+    if (!cod) { console.warn(`Colaboración con enlace no válido: ${JSON.stringify(c)}`); continue; }
+    if (!user) continue; // sin cuenta: se muestra incrustada en la web, no se descarga
     (porCuenta[user] ||= new Set()).add(cod);
   }
   for (const [user, cods] of Object.entries(porCuenta)) {
