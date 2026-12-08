@@ -224,6 +224,26 @@ for (const post of posts) {
   });
 }
 
+// Foto de perfil → icono de la pestaña (favicon.png redondo) y de la pantalla de inicio (apple-touch-icon.png).
+try {
+  const yo = await getJSON(`${API}/${cuenta}?fields=profile_picture_url&access_token=${encodeURIComponent(TOKEN)}`);
+  if (yo.profile_picture_url && await hayFfmpeg()) {
+    const r = await fetch(yo.profile_picture_url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const nueva = Buffer.from(await r.arrayBuffer());
+    const vieja = await fs.readFile('perfil.jpg').catch(() => null);
+    if (!vieja || !vieja.equals(nueva)) {
+      await fs.writeFile('perfil.jpg', nueva);
+      await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', 'perfil.jpg', '-vf',
+        "crop='min(iw,ih)':'min(iw,ih)',scale=128:128,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='255*clip(64.5-hypot(X-63.5,Y-63.5),0,1)'",
+        '-frames:v', '1', 'favicon.png']);
+      await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', 'perfil.jpg', '-vf',
+        "crop='min(iw,ih)':'min(iw,ih)',scale=180:180", '-frames:v', '1', 'apple-touch-icon.png']);
+      console.log('Icono actualizado con la foto de perfil.');
+    }
+  }
+} catch (e) { console.log('No pude actualizar el icono con la foto de perfil:', e.message); }
+
 const lista = [...porId.values()].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 await fs.writeFile(OUT, JSON.stringify(lista, null, 1) + '\n');
 console.log(`Fotos nuevas: ${nuevas}. Total en la web: ${lista.length}.`);
