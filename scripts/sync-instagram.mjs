@@ -57,14 +57,14 @@ function datosDelTexto(caption = '') {
   return { titulo, categoria };
 }
 
-function imagenDe(post) {
-  if (post.media_type === 'IMAGE') return post.media_url;
-  if (post.media_type === 'VIDEO') return post.thumbnail_url;
-  const c = post.children?.data?.[0];
-  return c ? (c.media_type === 'VIDEO' ? c.thumbnail_url : c.media_url) : post.media_url;
+// Todas las imágenes de una publicación (un carrusel puede tener hasta 20; de los vídeos, su miniatura).
+function imagenesDe(post) {
+  const una = m => (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url);
+  if (post.media_type === 'CAROUSEL_ALBUM' && post.children?.data?.length) return post.children.data.map(una).filter(Boolean);
+  return [una(post)].filter(Boolean);
 }
 
-const campos = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}';
+const campos = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{id,media_type,media_url,thumbnail_url}';
 // Con clave de Facebook hay que averiguar el id de la cuenta de Instagram conectada a la página.
 let cuenta = 'me';
 if (FB) {
@@ -97,26 +97,34 @@ await fs.mkdir(DIR, { recursive: true });
 
 let nuevas = 0;
 for (const post of posts) {
-  const src = imagenDe(post);
-  if (!src) continue;
-  const file = path.posix.join(DIR, `${post.id}.jpg`);
+  const urls = imagenesDe(post);
+  if (!urls.length) continue;
   const previa = porId.get(post.id);
-  let size = previa?.w ? { w: previa.w, h: previa.h } : null;
-  try { await fs.access(file); } catch {
-    const r = await fetch(src);
-    if (!r.ok) { console.warn(`No se pudo descargar la foto ${post.id} (${r.status}).`); continue; }
-    const buf = Buffer.from(await r.arrayBuffer());
-    await fs.writeFile(file, buf);
-    size = imageSize(buf);
-    nuevas++;
+  const fotos = [];
+  for (let i = 0; i < urls.length; i++) {
+    // La primera conserva el nombre de siempre (id.jpg); las demás, id-2.jpg, id-3.jpg…
+    const file = path.posix.join(DIR, i ? `${post.id}-${i + 1}.jpg` : `${post.id}.jpg`);
+    const ya = previa?.fotos?.find(f => f.src === file) || (i === 0 && previa?.w ? { w: previa.w, h: previa.h } : null);
+    let size = ya?.w ? { w: ya.w, h: ya.h } : null;
+    try { await fs.access(file); } catch {
+      const r = await fetch(urls[i]);
+      if (!r.ok) { console.warn(`No se pudo descargar la foto ${i + 1} de ${post.id} (${r.status}).`); continue; }
+      const buf = Buffer.from(await r.arrayBuffer());
+      await fs.writeFile(file, buf);
+      size = imageSize(buf);
+      nuevas++;
+    }
+    if (!size) size = imageSize(await fs.readFile(file));
+    fotos.push({ src: file, w: size.w, h: size.h });
   }
-  if (!size) size = imageSize(await fs.readFile(file));
+  if (!fotos.length) continue;
   const { titulo, categoria } = datosDelTexto(post.caption);
   porId.set(post.id, {
     ...previa,
     id: post.id,
-    src: file,
-    w: size.w, h: size.h,
+    src: fotos[0].src,
+    w: fotos[0].w, h: fotos[0].h,
+    fotos,
     titulo: previa?.tituloFijo ? previa.titulo : titulo,
     categoria: previa?.categoriaFija ? previa.categoria : categoria,
     fecha: post.timestamp,
