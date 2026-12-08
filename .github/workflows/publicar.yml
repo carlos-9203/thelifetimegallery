@@ -106,8 +106,17 @@ jobs:
           for f in sobre-mi.jpg favicon.png CNAME; do [ -f "$f" ] && cp "$f" _site/ || true; done
 
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+
+      # A veces GitHub tarda unos segundos en registrar el paquete: si falla, se espera y se reintenta.
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Esperar antes de reintentar
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
