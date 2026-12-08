@@ -319,7 +319,7 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 
 // ---------- Reservas ----------
 // Todo se configura en reservas.json (formulario, días, franjas y días ocupados).
-const DEF={formspree:'',dias_laborables:[1,2,3,4,5,6],antelacion_minima_dias:2,meses_visibles:4,
+const DEF={formspree:'',dias_laborables:[0,6],antelacion_minima_dias:2,meses_visibles:4,
   franjas:[{id:'mañana',nombre:'Mañana',horario:'10:00 – 14:00'},{id:'tarde',nombre:'Tarde',horario:'17:00 – 20:30'}],
   tipos_de_sesion:['Retrato','Pareja','Familia','Evento','Marca o producto','Otra'],ocupado:{},vacaciones:[]};
 let R=DEF,sel=null;

@@ -1,23 +1,32 @@
 {
- "_ayuda": "Edita este archivo para cambiar tu disponibilidad. dias_laborables: 0=domingo, 1=lunes ... 6=sábado. En 'ocupado' pon la fecha (AAAA-MM-DD) y 'todo', 'mañana' o 'tarde'. Las fechas pasadas se pueden borrar cuando quieras.",
+ "_ayuda": "Edita este archivo para cambiar tu disponibilidad. dias_laborables: 0=domingo, 1=lunes ... 6=sábado. En 'ocupado' pon la fecha (AAAA-MM-DD) y 'todo', 'mañana' o 'tarde', por ejemplo: \"2026-12-19\": \"todo\". En 'vacaciones', periodos completos: {\"desde\": \"2027-01-01\", \"hasta\": \"2027-01-06\"}.",
  "formspree": "",
- "dias_laborables": [1, 2, 3, 4, 5, 6],
+ "dias_laborables": [
+  0,
+  6
+ ],
  "antelacion_minima_dias": 2,
  "meses_visibles": 4,
  "franjas": [
-  { "id": "mañana", "nombre": "Mañana", "horario": "10:00 – 14:00" },
-  { "id": "tarde", "nombre": "Tarde", "horario": "17:00 – 20:30" }
+  {
+   "id": "mañana",
+   "nombre": "Mañana",
+   "horario": "10:00 – 14:00"
+  },
+  {
+   "id": "tarde",
+   "nombre": "Tarde",
+   "horario": "17:00 – 20:30"
+  }
  ],
- "tipos_de_sesion": ["Retrato", "Pareja", "Familia", "Evento", "Marca o producto", "Otra"],
- "ocupado": {
-  "2026-12-12": "tarde",
-  "2026-12-15": "mañana",
-  "2026-12-19": "todo",
-  "2026-12-24": "todo",
-  "2026-12-26": "mañana",
-  "2026-12-31": "todo"
- },
- "vacaciones": [
-  { "desde": "2027-01-01", "hasta": "2027-01-06" }
- ]
+ "tipos_de_sesion": [
+  "Retrato",
+  "Pareja",
+  "Familia",
+  "Evento",
+  "Marca o producto",
+  "Otra"
+ ],
+ "ocupado": {},
+ "vacaciones": []
 }
