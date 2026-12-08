@@ -39,6 +39,9 @@ jobs:
           fi
           node scripts/importar-subidas.mjs
 
+      - name: Instalar ffmpeg (para comprimir los vídeos)
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
       - name: Descargar publicaciones nuevas de Instagram
         id: ig
         continue-on-error: true   # si Instagram falla, la web se publica igual con las fotos que ya hay

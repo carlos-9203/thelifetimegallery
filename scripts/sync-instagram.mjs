@@ -3,6 +3,9 @@
 // Uso: IG_TOKEN=... node scripts/sync-instagram.mjs
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+const run = promisify(execFile);
 
 const TOKEN = (process.env.IG_TOKEN || '').trim();
 // Dos tipos de clave:
@@ -13,6 +16,7 @@ const API = process.env.IG_API_BASE || (FB ? 'https://graph.facebook.com/v21.0' 
 const MAX = Number(process.env.MAX_POSTS || 200);
 const OUT = 'photos.json';
 const DIR = 'photos';
+const VIDEO_MAX_MB = 50; // vídeos más grandes (ya comprimidos) se descartan
 
 // Hashtag (sin #, en minúsculas) -> categoría de la galería. Edítalo a tu gusto.
 const CATEGORIAS = {
@@ -57,11 +61,50 @@ function datosDelTexto(caption = '') {
   return { titulo, categoria };
 }
 
-// Todas las imágenes de una publicación (un carrusel puede tener hasta 20; de los vídeos, su miniatura).
-function imagenesDe(post) {
-  const una = m => (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url);
-  if (post.media_type === 'CAROUSEL_ALBUM' && post.children?.data?.length) return post.children.data.map(una).filter(Boolean);
-  return [una(post)].filter(Boolean);
+// Todos los elementos de una publicación (un carrusel puede tener hasta 20).
+// Cada uno: { img: url de la imagen (o miniatura del vídeo), video: url del mp4 si es vídeo }.
+function mediosDe(post) {
+  const uno = m => m.media_type === 'VIDEO' ? { img: m.thumbnail_url, video: m.media_url || null, esVideo: true } : { img: m.media_url };
+  if (post.media_type === 'CAROUSEL_ALBUM' && post.children?.data?.length) return post.children.data.map(uno);
+  return [uno(post)];
+}
+
+async function descargar(url, file) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const buf = Buffer.from(await r.arrayBuffer());
+  await fs.writeFile(file, buf);
+  return buf;
+}
+
+let ffmpeg = null;
+async function hayFfmpeg() {
+  if (ffmpeg === null) { try { await run('ffmpeg', ['-version']); ffmpeg = true; } catch { ffmpeg = false; console.log('ffmpeg no está instalado: los vídeos se guardan sin comprimir.'); } }
+  return ffmpeg;
+}
+
+// Descarga un vídeo, lo comprime (máx. 1280 px, buena calidad para web) y devuelve true si queda guardado.
+async function guardarVideo(url, file) {
+  const tmp = file + '.orig';
+  try {
+    await descargar(url, tmp);
+    if (await hayFfmpeg()) {
+      await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp,
+        '-vf', "scale='if(gt(iw,ih),min(1280,iw),-2)':'if(gt(iw,ih),-2,min(1280,ih))'",
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', file], { maxBuffer: 1 << 24 });
+      await fs.unlink(tmp);
+    } else {
+      await fs.rename(tmp, file);
+    }
+    const mb = (await fs.stat(file)).size / 1048576;
+    if (mb > VIDEO_MAX_MB) { await fs.unlink(file); console.warn(`Vídeo descartado por tamaño (${mb.toFixed(0)} MB): ${file}`); return false; }
+    return true;
+  } catch (e) {
+    await fs.rm(tmp, { force: true }); await fs.rm(file, { force: true });
+    console.warn(`Vídeo descartado (${e.message.split('\n')[0]}): ${file}`);
+    return false;
+  }
 }
 
 const campos = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{id,media_type,media_url,thumbnail_url}';
@@ -97,25 +140,32 @@ await fs.mkdir(DIR, { recursive: true });
 
 let nuevas = 0;
 for (const post of posts) {
-  const urls = imagenesDe(post);
-  if (!urls.length) continue;
+  const medios = mediosDe(post);
   const previa = porId.get(post.id);
   const fotos = [];
-  for (let i = 0; i < urls.length; i++) {
+  for (let i = 0; i < medios.length; i++) {
+    const m = medios[i];
     // La primera conserva el nombre de siempre (id.jpg); las demás, id-2.jpg, id-3.jpg…
-    const file = path.posix.join(DIR, i ? `${post.id}-${i + 1}.jpg` : `${post.id}.jpg`);
+    const base = path.posix.join(DIR, i ? `${post.id}-${i + 1}` : post.id);
+    const file = base + '.jpg';
+    let video = null;
+    if (m.esVideo) {
+      // Si no se puede conseguir el vídeo, se descarta este elemento entero.
+      if (!m.video) { console.warn(`Instagram no da el vídeo ${i + 1} de ${post.id}: se descarta.`); continue; }
+      video = base + '.mp4';
+      let tiene = true;
+      try { await fs.access(video); } catch { tiene = await guardarVideo(m.video, video); if (tiene) nuevas++; }
+      if (!tiene) continue;
+    }
+    if (!m.img) { if (video) await fs.rm(video, { force: true }); continue; }
     const ya = previa?.fotos?.find(f => f.src === file) || (i === 0 && previa?.w ? { w: previa.w, h: previa.h } : null);
     let size = ya?.w ? { w: ya.w, h: ya.h } : null;
     try { await fs.access(file); } catch {
-      const r = await fetch(urls[i]);
-      if (!r.ok) { console.warn(`No se pudo descargar la foto ${i + 1} de ${post.id} (${r.status}).`); continue; }
-      const buf = Buffer.from(await r.arrayBuffer());
-      await fs.writeFile(file, buf);
-      size = imageSize(buf);
-      nuevas++;
+      try { size = imageSize(await descargar(m.img, file)); if (!video) nuevas++; }
+      catch (e) { console.warn(`No se pudo descargar la imagen ${i + 1} de ${post.id} (${e.message}).`); if (video) await fs.rm(video, { force: true }); continue; }
     }
     if (!size) size = imageSize(await fs.readFile(file));
-    fotos.push({ src: file, w: size.w, h: size.h });
+    fotos.push(video ? { src: file, w: size.w, h: size.h, video } : { src: file, w: size.w, h: size.h });
   }
   if (!fotos.length) continue;
   const { titulo, categoria } = datosDelTexto(post.caption);
