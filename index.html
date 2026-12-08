@@ -15,7 +15,7 @@
    COLOUR gallery white, charcoal ink, one cobalt accent for links and the active filter
    TYPE Archivo 800 for the name, Newsreader for labels and prose
    LAYOUT hero full-bleed with name in its lower-left corner; masonry wall below; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--wall:light-dark(#f1f1ef,#1b1b1b);--ink:light-dark(#141414,#ededeb);--mute:light-dark(#5d5d5a,#a3a3a0);--line:light-dark(#dcdcd8,#333331);--acc:light-dark(#2443d6,#8ea2ff)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--wall:light-dark(#f1f1ef,#1b1b1b);--ink:light-dark(#141414,#ededeb);--mute:light-dark(#5d5d5a,#a3a3a0);--line:light-dark(#dcdcd8,#333331);--acc:light-dark(#2443d6,#8ea2ff);--onacc:light-dark(#ffffff,#0b1030)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -50,7 +50,7 @@ nav a:hover{color:var(--acc)}
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer;border-radius:999px}
-.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .wall{columns:3 300px;column-gap:28px}
 .tile{break-inside:avoid;margin:0 0 32px;display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:zoom-in;font:inherit}
 .tile .ph{display:block;width:100%;box-shadow:0 1px 0 var(--line),0 12px 24px -16px rgba(0,0,0,.35);transition:transform .4s ease}
@@ -95,7 +95,7 @@ nav a:hover{color:var(--acc)}
 .day.busy{color:var(--mute);text-decoration:line-through;cursor:default;background:var(--wall)}
 .day.closed,.day.past,.day.out{color:color-mix(in srgb,var(--mute) 55%,var(--bg));cursor:default}
 .day.today::after{content:"";position:absolute;bottom:6px;width:4px;height:4px;border-radius:50%;background:currentColor}
-.day[aria-pressed=true]{background:var(--acc);color:#fff;outline:0}
+.day[aria-pressed=true]{background:var(--acc);color:var(--onacc);outline:0}
 .day:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:8px}
@@ -122,7 +122,8 @@ label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
 input,textarea,select{width:100%;font:16px/1.4 "Newsreader",Georgia,serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:12px 14px;min-height:48px}
 textarea{min-height:140px;resize:vertical}
 form .btn{justify-self:start;color:var(--ink)}
-#send{background:var(--acc);border-color:var(--acc);color:#fff}
+#send{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+input[aria-invalid=true]{border-color:#c0392b;box-shadow:inset 0 0 0 1px #c0392b}
 #send:disabled{opacity:.6;cursor:wait}
 .ok{grid-column:1/-1;margin:0;padding:14px 16px;background:var(--wall);display:none}
 .ok.good{border-left:3px solid #2e8b57}
@@ -382,13 +383,13 @@ initBooking({});
 fetch('reservas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(c=>{if(c)initBooking(c)}).catch(()=>{});
 
 const form=document.getElementById('form'),ok=document.getElementById('ok'),send=document.getElementById('send');
-const say=(t,cls)=>{ok.textContent=t;ok.className='ok on '+(cls||'')};
+const say=(t,cls,field)=>{ok.textContent=t;ok.className='ok on '+(cls||'');form.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(field){const f=document.getElementById(field);f.setAttribute('aria-invalid','true');f.focus()}};
 form.addEventListener('submit',async e=>{e.preventDefault();
   const v=id=>document.getElementById(id).value.trim(),n=v('fn'),m=v('fe');
   const franja=form.querySelector('input[name=franja]:checked')?.value||'';
   if(!sel||!franja)return say('Elige un día libre y una franja en el calendario.','bad');
-  if(!n)return say('Escribe tu nombre.','bad');
-  if(!/^\S+@\S+\.\S+$/.test(m))return say('Revisa tu correo electrónico: así te puedo confirmar la cita.','bad');
+  if(!n)return say('Escribe tu nombre.','bad','fn');
+  if(!/^\S+@\S+\.\S+$/.test(m))return say('Revisa tu correo electrónico: así te puedo confirmar la cita.','bad','fe');
   if(!R.formspree)return say('Las reservas online todavía no están activadas. Mientras tanto, escríbeme por mensaje directo en Instagram.','bad');
   const fd=new FormData(form),fecha=longFmt.format(parse(sel));
   fd.set('fecha',fecha);fd.set('fecha_iso',sel);fd.set('franja',franja);
