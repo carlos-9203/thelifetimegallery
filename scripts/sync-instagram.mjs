@@ -134,6 +134,43 @@ while (url && posts.length < MAX) {
 }
 console.log(`Instagram devolvió ${posts.length} publicaciones.`);
 
+// ---- Colaboraciones: publicaciones de otras cuentas en las que apareces como colaborador.
+// Se listan en colaboraciones.json y se buscan en la cuenta del autor con "business discovery"
+// (solo funciona con la clave de Facebook y si la otra cuenta es profesional: creador o empresa).
+let colabs = [];
+try { colabs = JSON.parse(await fs.readFile('colaboraciones.json', 'utf8')).colaboraciones || []; } catch {}
+const codigo = u => (String(u).match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/) || [])[1];
+if (colabs.length && !FB) console.warn('Las colaboraciones necesitan la clave de Facebook (EAA…): se omiten.');
+if (colabs.length && FB) {
+  const porCuenta = {};
+  for (const c of colabs) {
+    const cod = codigo(c.enlace), user = String(c.cuenta || '').replace(/^@/, '').trim();
+    if (!cod || !user) { console.warn(`Colaboración mal escrita (falta enlace o cuenta): ${JSON.stringify(c)}`); continue; }
+    (porCuenta[user] ||= new Set()).add(cod);
+  }
+  for (const [user, cods] of Object.entries(porCuenta)) {
+    let after = '', paginas = 0, conHijos = true;
+    while (cods.size && paginas < 20) {
+      const sub = (conHijos ? campos : campos.replace(/,children\{[^}]*\}/, ''));
+      const f = `business_discovery.username(${user}){media${after ? `.after(${after})` : ''}.limit(50){${sub}}}`;
+      let d;
+      try { d = await getJSON(`${API}/${cuenta}?fields=${encodeURIComponent(f)}&access_token=${encodeURIComponent(TOKEN)}`); }
+      catch (e) {
+        if (conHijos) { conHijos = false; continue; } // algunas versiones no dejan pedir el carrusel: solo la portada
+        console.warn(`No se puede leer @${user} (¿es una cuenta profesional?): ${e.message.slice(0, 160)}`); break;
+      }
+      const m = d.business_discovery?.media;
+      for (const post of m?.data || []) {
+        const cod = codigo(post.permalink);
+        if (cods.has(cod)) { cods.delete(cod); posts.push({ ...post, _colab: user }); console.log(`Colaboración añadida: @${user} ${cod}`); }
+      }
+      after = m?.paging?.cursors?.after; paginas++;
+      if (!after || !m?.paging?.next) break;
+    }
+    for (const cod of cods) console.warn(`No encuentro la colaboración ${cod} en @${user}.`);
+  }
+}
+
 let actuales = [];
 try { actuales = JSON.parse(await fs.readFile(OUT, 'utf8')); } catch {}
 const porId = new Map(actuales.map(p => [p.id, p]));
@@ -181,7 +218,8 @@ for (const post of posts) {
     texto: post.caption || '',
     fecha: post.timestamp,
     enlace: post.permalink,
-    tipo: post.media_type
+    tipo: post.media_type,
+    ...(post._colab ? { colaboracion: post._colab } : {})
   });
 }
 

@@ -290,7 +290,7 @@ function cats(){const c=[...new Set(photos.map(p=>p.categoria||'Otras'))].sort((
 function renderChips(){const c=cats();chips.hidden=c.length<2;chips.innerHTML=c.map(x=>`<button class="chip" type="button" aria-pressed="${x===filter}" data-c="${esc(x)}">${esc(x)}</button>`).join('')}
 function renderWall(){
   shown=photos.filter(p=>filter==='Todas'||(p.categoria||'Otras')===filter);
-  wall.innerHTML=shown.slice(0,limit).map((o,i)=>{const[W,H]=dims(o);return`<button class="tile" type="button" data-i="${i}" aria-label="Ampliar ${esc(title(o))}"><span class="ph" style="aspect-ratio:${W}/${H}">${art(o,W,H)}${o.src&&fotosDe(o)[0].video?`<span class="play">${PLAY}</span>`:''}${fotosDe(o).length>1&&o.src?`<span class="multi" aria-label="${fotosDe(o).length} elementos">${MULTI}${fotosDe(o).length}</span>`:''}</span><span class="wl"><b>${esc(title(o))}</b><br><i>${esc(when(o))}</i></span></button>`}).join('');
+  wall.innerHTML=shown.slice(0,limit).map((o,i)=>{const[W,H]=dims(o);return`<button class="tile" type="button" data-i="${i}" aria-label="Ampliar ${esc(title(o))}"><span class="ph" style="aspect-ratio:${W}/${H}">${art(o,W,H)}${o.src&&fotosDe(o)[0].video?`<span class="play">${PLAY}</span>`:''}${fotosDe(o).length>1&&o.src?`<span class="multi" aria-label="${fotosDe(o).length} elementos">${MULTI}${fotosDe(o).length}</span>`:''}</span><span class="wl"><b>${esc(title(o))}</b><br><i>${esc(when(o))}${o.colaboracion?` · con @${esc(o.colaboracion)}`:''}</i></span></button>`}).join('');
   more.hidden=shown.length<=limit;
 }
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.c;limit=PAGE;renderChips();renderWall()});
@@ -325,7 +325,7 @@ function openLb(i,j=0){if(!shown.length)return;cur=(i+shown.length)%shown.length
   lbPh.style.setProperty('--ar',`${W}/${H}`);lbPh.style.setProperty('--arn',W/H);
   lbPh.innerHTML=!f?art(o,W,H,false):f.video?`<video src="${esc(f.video)}" poster="${esc(f.src)}" controls playsinline preload="metadata" width="${W}" height="${H}" aria-label="${esc(title(o))}, vídeo"></video>`:`<img src="${esc(f.src)}" alt="${esc(title(o))}${fs.length>1?`, foto ${sub+1} de ${fs.length}`:''}" width="${W}" height="${H}">`;
   const vid=lbPh.querySelector('video');if(vid){vid.play?.().catch(()=>{})}
-  lbCap.innerHTML=`<b>${esc(title(o))}</b>${fs.length>1?` <span class="count">· ${sub+1} / ${fs.length}</span>`:''}<br><i>${esc(when(o))}</i>${o.enlace?` · <a href="${esc(o.enlace)}">Ver en Instagram</a>`:''}`;
+  lbCap.innerHTML=`<b>${esc(title(o))}</b>${fs.length>1?` <span class="count">· ${sub+1} / ${fs.length}</span>`:''}<br><i>${esc(when(o))}${o.colaboracion?` · Colaboración con @${esc(o.colaboracion)}`:''}</i>${o.enlace?` · <a href="${esc(o.enlace)}">Ver en Instagram</a>`:''}`;
   // Precargar la siguiente foto para que el paso sea instantáneo.
   const nx=fs[sub+1];if(nx){const im=new Image();im.src=nx.src}
   if(!lb.open)lb.showModal()}
