@@ -363,7 +363,7 @@ function renderCal(){
 function renderSlots(){
   const b=sel?busySlots(parse(sel)):[];
   document.getElementById('slots').innerHTML='<legend>Franja</legend>'+R.franjas.map((f,i)=>{const dis=!sel||b.includes(f.id);
-    return`<label class="slot"><input type="radio" name="franja" value="${esc(f.nombre+' ('+f.horario+')')}" ${dis?'disabled':''}><span>${esc(f.nombre)}<small>${esc(f.horario)}</small></span></label>`}).join('');
+    return`<label class="slot"><input type="radio" name="franja" data-id="${esc(f.id)}" value="${esc(f.nombre+' ('+f.horario+')')}" ${dis?'disabled':''}><span>${esc(f.nombre)}<small>${esc(f.horario)}</small></span></label>`}).join('');
   const first=document.querySelector('#slots input:not(:disabled)');if(first)first.checked=true;
   document.getElementById('picked').innerHTML=sel?`Día elegido: <b>${esc(longFmt.format(parse(sel)))}</b>`:'Elige un día en el calendario.';
 }
@@ -386,14 +386,20 @@ const form=document.getElementById('form'),ok=document.getElementById('ok'),send
 const say=(t,cls,field)=>{ok.textContent=t;ok.className='ok on '+(cls||'');form.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(field){const f=document.getElementById(field);f.setAttribute('aria-invalid','true');f.focus()}};
 form.addEventListener('submit',async e=>{e.preventDefault();
   const v=id=>document.getElementById(id).value.trim(),n=v('fn'),m=v('fe');
-  const franja=form.querySelector('input[name=franja]:checked')?.value||'';
+  const fr=form.querySelector('input[name=franja]:checked'),franja=fr?.value||'',frId=fr?.dataset.id||'';
   if(!sel||!franja)return say('Elige un día libre y una franja en el calendario.','bad');
   if(!n)return say('Escribe tu nombre.','bad','fn');
   if(!/^\S+@\S+\.\S+$/.test(m))return say('Revisa tu correo electrónico: así te puedo confirmar la cita.','bad','fe');
   if(!R.formspree)return say('Las reservas online todavía no están activadas. Mientras tanto, escríbeme por mensaje directo en Instagram.','bad');
   const fd=new FormData(form),fecha=longFmt.format(parse(sel));
   fd.set('fecha',fecha);fd.set('fecha_iso',sel);fd.set('franja',franja);
-  fd.set('_subject',`Solicitud de cita: ${v('ft')} el ${fecha}`);
+  fd.set('_subject',`Solicitud de cita: ${v('ft')} el ${fecha} (${franja})`);
+  if(R.repositorio){
+    // Enlaces para el correo: al pulsarlos se crea un issue en GitHub y la web marca/libera la franja.
+    const gh=(acc)=>`https://github.com/${R.repositorio}/issues/new?title=${encodeURIComponent(`${acc} ${sel} ${frId}`)}&body=${encodeURIComponent('Pulsa "Create" (o "Submit new issue") y la web se actualizará sola en 2–3 minutos.')}`;
+    fd.set('ACEPTAR (marcar ocupado en la web)',gh('Ocupar'));
+    fd.set('Si se cancela (liberar la franja)',gh('Liberar'));
+  }
   send.disabled=true;say('Enviando…');
   try{const r=await fetch(R.formspree,{method:'POST',headers:{Accept:'application/json'},body:fd});
     if(!r.ok)throw 0;

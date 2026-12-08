@@ -1,0 +1,62 @@
+name: Aceptar o liberar citas
+
+# Se activa cuando el dueño del repositorio crea un issue con un título como
+# "Ocupar 2026-12-12 mañana" o "Liberar 2026-12-12 tarde" (el enlace del correo de Formspree ya lo rellena).
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: reservas
+  cancel-in-progress: false
+
+jobs:
+  cita:
+    # Solo tú puedes cambiar la disponibilidad: los issues de otras personas se ignoran.
+    if: github.event.issue.user.login == github.repository_owner && (startsWith(github.event.issue.title, 'Ocupar') || startsWith(github.event.issue.title, 'Liberar') || startsWith(github.event.issue.title, 'ocupar') || startsWith(github.event.issue.title, 'liberar'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Actualizar reservas.json
+        id: orden
+        env:
+          ORDEN: ${{ github.event.issue.title }}
+          RESULTADO_FILE: ${{ runner.temp }}/resultado.txt
+        run: node scripts/ocupar.mjs
+
+      - name: Guardar el cambio
+        env:
+          ORDEN: ${{ github.event.issue.title }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reservas.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Reservas: $ORDEN"
+            for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+          fi
+
+      - name: Publicar la web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publicar.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+      - name: Responder y cerrar el issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUM: ${{ github.event.issue.number }}
+        run: |
+          MSG="$(cat "$RUNNER_TEMP/resultado.txt" 2>/dev/null || echo 'Algo ha fallado: revisa la pestaña Actions.')"
+          gh issue comment "$NUM" --repo "$GITHUB_REPOSITORY" --body "$MSG"
+          gh issue close "$NUM" --repo "$GITHUB_REPOSITORY"
