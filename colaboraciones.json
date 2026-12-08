@@ -1,5 +1,6 @@
 {
- "_ayuda": "Pega aquí las colaboraciones: el enlace de la publicación y, si la otra cuenta es profesional, su nombre (sin @) para descargarla a la galería. Sin cuenta, o si es personal, se muestra incrustada en la sección Colaboraciones.",
+ "_ayuda": "Pega aquí las colaboraciones: el enlace de la publicación y, si la otra cuenta es profesional, su nombre (sin @) para descargarla a la galería. Sin cuenta, o si es personal, se muestra incrustada en la sección Colaboraciones. Pon \"mostrar_incrustadas\": true para enseñar en la web las que no se pueden descargar (solo se ven si la cuenta del autor es pública).",
+ "mostrar_incrustadas": false,
  "colaboraciones": [
   {
    "enlace": "https://www.instagram.com/p/C8TDzoOogZpQnnXKtAzkn25b7j6XD_oTzeg3oM0/",

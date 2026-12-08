@@ -67,6 +67,7 @@ nav a:hover{color:var(--acc)}
 .more .btn{color:var(--ink)}
 .colabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:28px;align-items:start;margin-top:28px}
 .colab{min-width:0;display:flex;justify-content:center}
+.colab blockquote{margin:0;padding:0;border:0;width:100%}
 .colab .instagram-media{margin:0!important;min-width:0!important;width:100%!important;max-width:540px!important;border-radius:6px!important}
 .colab-fb{display:flex;flex-direction:column;gap:6px;width:100%;padding:22px;border:1px solid var(--line);background:var(--wall);color:var(--ink);text-decoration:none;min-height:140px;justify-content:center}
 .colab-fb b{font-family:"Archivo",sans-serif}
@@ -333,7 +334,7 @@ Promise.all([getJSON('photos.json'),getJSON('colaboraciones.json')]).then(([list
   // Colaboraciones de cuentas personales: no se pueden descargar, se muestran con el recuadro oficial de Instagram.
   const ya=new Set(list.map(p=>shortcode(p.enlace)).filter(Boolean));
   const items=(col?.colaboraciones||[]).map(c=>({cod:shortcode(c.enlace),cuenta:String(c.cuenta||'').replace(/^@/,'')})).filter(c=>c.cod&&!ya.has(c.cod));
-  if(!items.length)return;
+  if(!items.length||col?.mostrar_incrustadas===false)return;
   const sec=document.getElementById('colaboraciones'),box=document.getElementById('colabs');
   box.innerHTML=items.map(c=>{const url=`https://www.instagram.com/p/${encodeURIComponent(c.cod)}/`;
     return`<div class="colab"><blockquote class="instagram-media" data-instgrm-permalink="${url}" data-instgrm-version="14" data-instgrm-captioned><a class="colab-fb" href="${url}" target="_blank" rel="noopener"><b>Ver la publicación en Instagram</b>${c.cuenta?`<span>Colaboración con @${esc(c.cuenta)}</span>`:''}</a></blockquote></div>`}).join('');
