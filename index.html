@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121212">
 <title>The Lifetime Gallery</title>
-<meta name="claude:search" content="Sitio web de portafolio para una cuenta de fotografía llamada The Lifetime Gallery. La galería se llena sola con las publicaciones de Instagram, filtrables por tema, con visor ampliado y enlace a cada publicación. Incluye portada a sangre, sección sobre mí, franja de Instagram y un calendario de disponibilidad con formulario para solicitar cita. Estilo de galería de arte: paredes blancas, cartelas de museo y tipografía sobria.">
+<meta name="claude:search" content="Sitio web de portafolio para una cuenta de fotografía llamada The Lifetime Gallery. La galería se llena sola con las publicaciones de Instagram, filtrables por tema, con visor ampliado y enlace a cada publicación. Incluye portada a sangre, sección sobre mí, franja de Instagram y un calendario de disponibilidad con formulario para solicitar cita. Estilo de galería de arte en modo oscuro: fondo negro, cartelas de museo y tipografía sobria.">
 <meta name="description" content="The Lifetime Gallery: fotografía de luz, lugares y personas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
@@ -12,11 +14,11 @@
 /* VOICE occasion, hushed: a photographer's own gallery, quiet and confident
    IDEA a white-walled gallery: prints hung with museum wall labels (title, date)
    PICTURE a full-bleed hero print (latest post), then a hung wall of prints; lightbox
-   COLOUR gallery white, charcoal ink, one cobalt accent for links and the active filter
+   COLOUR always dark: charcoal ground, light ink, one soft cobalt accent for links and the active filter
    TYPE Archivo 800 for the name, Newsreader for labels and prose
    LAYOUT hero full-bleed with name in its lower-left corner; masonry wall below; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--wall:light-dark(#f1f1ef,#1b1b1b);--ink:light-dark(#141414,#ededeb);--mute:light-dark(#5d5d5a,#a3a3a0);--line:light-dark(#dcdcd8,#333331);--acc:light-dark(#2443d6,#8ea2ff);--onacc:light-dark(#ffffff,#0b1030)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:light-dark(#ffffff,#121212);--wall:light-dark(#f1f1ef,#1b1b1b);--ink:light-dark(#141414,#ededeb);--mute:light-dark(#5d5d5a,#a3a3a0);--line:light-dark(#dcdcd8,#333331);--acc:light-dark(#2443d6,#8ea2ff);--onacc:light-dark(#ffffff,#0b1030)}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -70,7 +72,7 @@ nav a:hover{color:var(--acc)}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
 .facts b{display:block;font-family:"Archivo",sans-serif;font-size:15px}
 .facts span{color:var(--mute);font-size:15px}
-.ig{background:#141414;color:#f4f4f2}
+.ig{background:#000;color:#f4f4f2}
 .ig .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
 .ig h2{color:#fff}
 .ig .lede{color:#c9c9c6}
