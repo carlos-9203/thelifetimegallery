@@ -1,0 +1,71 @@
+name: Sincronizar Instagram y publicar la web
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'   # cada 6 horas
+  workflow_dispatch:          # botón "Run workflow" para hacerlo a mano
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      HAS_PAT: ${{ secrets.GH_PAT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Descargar publicaciones nuevas de Instagram
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          NEW_TOKEN_FILE: ${{ runner.temp }}/nuevo_token
+        run: node scripts/sync-instagram.mjs
+
+      - name: Guardar el token renovado
+        if: env.HAS_PAT == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -s "$RUNNER_TEMP/nuevo_token" ]; then
+            gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY" < "$RUNNER_TEMP/nuevo_token"
+          fi
+          rm -f "$RUNNER_TEMP/nuevo_token"
+
+      - name: Guardar las fotos en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add photos photos.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Fotos nuevas de Instagram"
+            git push
+          fi
+
+      - name: Preparar la web
+        run: |
+          mkdir -p _site
+          cp -r index.html photos.json photos _site/
+          for f in sobre-mi.jpg favicon.png CNAME; do [ -f "$f" ] && cp "$f" _site/ || true; done
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

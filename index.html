@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lifetime Gallery</title>
+<meta name="claude:search" content="Sitio web de portafolio para una cuenta de fotografía llamada The Lifetime Gallery. La galería se llena sola con las publicaciones de Instagram, filtrables por tema, con visor ampliado y enlace a cada publicación. Incluye portada a sangre, sección sobre mí, franja de Instagram y formulario de contacto. Estilo de galería de arte: paredes blancas, cartelas de museo y tipografía sobria.">
+<meta name="description" content="The Lifetime Gallery: fotografía de luz, lugares y personas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a photographer's own gallery, quiet and confident
+   IDEA a white-walled gallery: prints hung with museum wall labels (title, date)
+   PICTURE a full-bleed hero print (latest post), then a hung wall of prints; lightbox
+   COLOUR gallery white, charcoal ink, one cobalt accent for links and the active filter
+   TYPE Archivo 800 for the name, Newsreader for labels and prose
+   LAYOUT hero full-bleed with name in its lower-left corner; masonry wall below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--wall:light-dark(#f1f1ef,#1b1b1b);--ink:light-dark(#141414,#ededeb);--mute:light-dark(#5d5d5a,#a3a3a0);--line:light-dark(#dcdcd8,#333331);--acc:light-dark(#2443d6,#8ea2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Newsreader",Georgia,serif;overflow-x:clip}
+a{color:var(--acc)}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(40px,6vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3,.brand,nav a,.btn,.chip,label{font-family:"Archivo",system-ui,sans-serif}
+h2{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+.lede{color:var(--mute);max-width:62ch;margin:0}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;max-width:1240px;margin:0 auto;padding:12px max(5vw,16px)}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:8px 0}
+nav a:hover{color:var(--acc)}
+.hero{position:relative;height:min(82svh,760px);min-height:440px;overflow:hidden;background:#222}
+.hero .ph{position:absolute;inset:0}
+.hero .ph img{width:100%;height:100%;object-fit:cover}
+.hero .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0) 55%)}
+.hero .cap{position:absolute;z-index:1;left:max(5vw,16px);right:max(5vw,16px);bottom:clamp(24px,5vw,56px);color:#fff;max-width:760px}
+.hero h1{font-size:clamp(48px,8.5vw,112px);line-height:.95;letter-spacing:-.035em;margin:0 0 16px;font-weight:800;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.hero p{font-size:clamp(18px,2vw,22px);margin:0 0 24px;max-width:44ch;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.hero .label{position:absolute;z-index:1;right:max(5vw,16px);bottom:clamp(24px,5vw,56px);background:rgba(255,255,255,.92);color:#141414;padding:10px 14px;font-size:14px;line-height:1.35;max-width:240px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:1.5px solid currentColor;color:inherit;text-decoration:none;font-weight:700;font-size:15px;background:transparent;cursor:pointer}
+.btn.solid{background:#fff;color:#141414;border-color:#fff}
+.btn:hover{opacity:.85}
+.btn:focus-visible,.chip:focus-visible,.tile:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sample{font-size:14px;color:var(--mute);margin-top:12px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer;border-radius:999px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.wall{columns:3 300px;column-gap:28px}
+.tile{break-inside:avoid;margin:0 0 32px;display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:zoom-in;font:inherit}
+.tile .ph{display:block;width:100%;box-shadow:0 1px 0 var(--line),0 12px 24px -16px rgba(0,0,0,.35);transition:transform .4s ease}
+.tile:hover .ph{transform:translateY(-3px)}
+.tile .ph img{width:100%;height:100%;object-fit:cover}
+.wl{display:block;margin-top:12px;font-size:15px;line-height:1.35}
+.wl b{font-family:"Archivo",sans-serif;font-weight:700;font-size:15px}
+.wl i{color:var(--mute)}
+.ph{position:relative;overflow:hidden;background:var(--wall)}
+.ph svg{display:block;width:100%;height:100%}
+.more{display:flex;justify-content:center;margin-top:8px}
+.more .btn{color:var(--ink)}
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center}
+.about .ph{aspect-ratio:4/5}
+.about .ph img{width:100%;height:100%;object-fit:cover}
+.about p{max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
+.facts b{display:block;font-family:"Archivo",sans-serif;font-size:15px}
+.facts span{color:var(--mute);font-size:15px}
+.ig{background:#141414;color:#f4f4f2}
+.ig .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.ig h2{color:#fff}
+.ig .lede{color:#c9c9c6}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:32px;padding-bottom:8px}
+.strip a{flex:0 0 clamp(150px,22vw,240px);scroll-snap-align:start}
+.strip .ph{aspect-ratio:1}
+.strip .ph img{width:100%;height:100%;object-fit:cover}
+.contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+form .full{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+input,textarea,select{width:100%;font:16px/1.4 "Newsreader",Georgia,serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:12px 14px;min-height:48px}
+textarea{min-height:140px;resize:vertical}
+form .btn{justify-self:start;color:var(--ink)}
+.ok{grid-column:1/-1;margin:0;padding:14px 16px;background:var(--wall);display:none}
+.ok.on{display:block}
+footer{border-top:1px solid var(--line)}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;font-size:15px;color:var(--mute)}
+footer .brand{font-size:16px}
+dialog{border:0;padding:0;background:transparent;max-width:min(1100px,94vw);width:100%;color:#fff}
+dialog::backdrop{background:rgba(10,10,10,.94)}
+.lb{display:grid;gap:14px}
+.lb .ph{max-height:78svh;aspect-ratio:var(--ar,3/2);margin:0 auto;width:min(100%,calc(78svh*var(--arn,1.5)))}
+.lb .ph img{width:100%;height:100%;object-fit:contain;background:#000}
+.lbbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.lbbar .wl i{color:#bbb}
+.lbbar a{color:#b9c6ff}
+.lbbtns{display:flex;gap:8px}
+.lbbtns button{min-width:48px;min-height:48px;border:1px solid #555;background:#1b1b1b;color:#fff;font:600 18px "Archivo",sans-serif;cursor:pointer}
+.lbbtns button:focus-visible{outline:3px solid #8ea2ff}
+@media(max-width:720px){.about,.contact,.ig .in{grid-template-columns:minmax(0,1fr)}.hero .label{display:none}}
+@media(max-width:600px){nav{gap:2px 16px}nav a{font-size:14px}form{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}.wall{columns:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tile .ph{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#inicio">The Lifetime Gallery</a>
+  <nav aria-label="Principal"><a href="#galeria">Galería</a><a href="#sobre-mi">Sobre mí</a><a href="#instagram">Instagram</a><a href="#contacto">Contacto</a></nav>
+</div></header>
+
+<main>
+<section class="hero" id="inicio">
+  <div class="ph" id="heroPh"></div>
+  <div class="cap">
+    <h1>The Lifetime Gallery</h1>
+    <p>Momentos que merecen quedarse para siempre. Fotografía de luz, lugares y personas.</p>
+    <a class="btn solid" href="#galeria">Ver la galería</a>
+  </div>
+  <div class="label" id="heroLabel"></div>
+</section>
+
+<section class="band" id="galeria"><div class="in">
+  <div class="head">
+    <div><h2>Galería</h2><p class="lede">Las últimas fotografías, tal como se publican en Instagram. Pulsa cualquiera para verla en grande.</p></div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por tema"></div>
+  </div>
+  <div class="wall" id="wall"></div>
+  <div class="more" id="more" hidden><button class="btn" id="moreBtn" type="button">Ver más fotos</button></div>
+  <p class="sample" id="sampleNote" hidden>Imágenes de muestra: en cuanto se conecte Instagram aparecerán aquí tus publicaciones.</p>
+</div></section>
+
+<section class="band" id="sobre-mi" style="background:var(--wall)"><div class="in about">
+  <div class="ph" id="aboutPh"></div>
+  <div>
+    <h2>Sobre mí</h2>
+    <p>Detrás de The Lifetime Gallery hay una idea sencilla: hay instantes que duran un segundo y fotografías que duran toda la vida. Busco la luz justa, el gesto que no se repite y los lugares que cambian según la hora.</p>
+    <p>Trabajo con luz natural siempre que puedo, y edito con calma para que cada imagen conserve lo que se sentía al estar allí.</p>
+    <div class="facts">
+      <div><b>Temas</b><span>Paisaje, ciudad, retrato y naturaleza</span></div>
+      <div><b>Encargos</b><span>Sesiones, eventos y copias impresas</span></div>
+      <div><b>Instagram</b><span><a href="https://www.instagram.com/thelifetimegallery/">@thelifetimegallery</a></span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band ig" id="instagram"><div class="in">
+  <div>
+    <h2>Sígueme en Instagram</h2>
+    <p class="lede">Lo último que he publicado. Cada foto lleva a su publicación original.</p>
+  </div>
+  <a class="btn" href="https://www.instagram.com/thelifetimegallery/">Abrir Instagram</a>
+</div>
+<div class="in"><div class="strip" id="strip"></div></div></section>
+
+<section class="band" id="contacto"><div class="in contact">
+  <div>
+    <h2>Contacto</h2>
+    <p class="lede">Para sesiones, colaboraciones o comprar una copia impresa, escríbeme y te respondo lo antes posible.</p>
+    <p class="sample">También por mensaje directo en Instagram.</p>
+  </div>
+  <form id="form" novalidate>
+    <div><label for="fn">Nombre</label><input id="fn" name="nombre" autocomplete="name" required></div>
+    <div><label for="fe">Correo electrónico</label><input id="fe" name="email" type="email" autocomplete="email" required></div>
+    <div class="full"><label for="ft">Motivo</label><select id="ft" name="motivo"><option>Sesión de fotos</option><option>Copia impresa</option><option>Colaboración</option><option>Otro</option></select></div>
+    <div class="full"><label for="fm">Mensaje</label><textarea id="fm" name="mensaje" required></textarea></div>
+    <button class="btn" type="submit">Enviar mensaje</button>
+    <p class="ok" id="ok" role="status"></p>
+  </form>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <span class="brand">The Lifetime Gallery</span>
+  <span>© <span id="yr">2026</span> · Todas las fotografías tienen derechos de autor</span>
+  <a href="https://www.instagram.com/thelifetimegallery/">@thelifetimegallery</a>
+</div></footer>
+
+<dialog id="lb" aria-label="Foto ampliada"><div class="lb">
+  <div class="ph" id="lbPh"></div>
+  <div class="lbbar"><span class="wl" id="lbCap"></span>
+    <div class="lbbtns"><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Siguiente">→</button><button id="close" aria-label="Cerrar">✕</button></div>
+  </div>
+</div></dialog>
+
+<script>
+{
+// Si el formulario se conecta a Formspree, pon aquí la dirección (p. ej. "https://formspree.io/f/abcdwxyz").
+const FORM_ENDPOINT='';
+const PAGE=24;
+
+const PAL={dusk:['#1d2b53','#7e4a8c','#f08a5d','#ffd29a','#2a1f3d'],dawn:['#9ec6e8','#f6c6b8','#ffe8c2','#fff3dd','#55627a'],sea:['#0d3b66','#3a86b4','#a9d6e5','#f4f9fb','#0b2a45'],forest:['#16302b','#2f5d50','#8fb996','#e6f0d8','#0f1f1b'],gold:['#3b2416','#a0522d','#f2a65a','#fde4b2','#24150c'],night:['#05070f','#141c3a','#3b4a7a','#c9d4ff','#020308'],mist:['#5b6770','#98a6ae','#cfd8dc','#eef2f3','#3a4349']};
+const rnd=s=>()=>(s=s*16807%2147483647)/2147483647;
+let uid=0;
+function ridge(r,W,y,amp,steps){let d=`M0 ${y}`;for(let i=0;i<=steps;i++){d+=` L${(W*i/steps).toFixed(1)} ${(y-amp*r()).toFixed(1)}`}return d+` L${W} ${y+400} L0 ${y+400}Z`}
+function hills(r,W,y,amp){let d=`M0 ${y}`;for(let x=0;x<=W;x+=W/4){d+=` Q${(x+W/8).toFixed(1)} ${(y-amp*(.4+r())).toFixed(1)} ${(x+W/4).toFixed(1)} ${(y-amp*r()*.4).toFixed(1)}`}return d+` L${W} ${y+400} L0 ${y+400}Z`}
+function scene(kind,pal,seed,W,H){
+  const p=PAL[pal],r=rnd(seed),id='g'+(uid++),mix=(a,b,t)=>`color-mix(in srgb,${a} ${Math.round(t*100)}%,${b})`;
+  const sky=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset=".62" stop-color="${p[2]}"/><stop offset="1" stop-color="${p[3]}"/></linearGradient><radialGradient id="${id}s"><stop offset="0" stop-color="${p[3]}"/><stop offset=".25" stop-color="${p[3]}" stop-opacity=".9"/><stop offset="1" stop-color="${p[3]}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
+  const sx=W*(.25+r()*.5),sy=H*(.38+r()*.12),sun=`<circle cx="${sx}" cy="${sy}" r="${H*.32}" fill="url(#${id}s)" opacity=".7"/><circle cx="${sx}" cy="${sy}" r="${H*.06}" fill="${p[3]}"/>`;
+  let g='';
+  if(kind==='mountains'){for(let i=0;i<4;i++)g+=`<path d="${ridge(r,W,H*(.5+i*.12),H*(.22-i*.03),6+i*3)}" fill="${mix(p[4],p[2],.35+i*.2)}"/>`}
+  else if(kind==='sea'){g+=`<path d="${hills(r,W,H*.6,H*.12)}" fill="${mix(p[4],p[2],.45)}"/><rect y="${H*.64}" width="${W}" height="${H*.36}" fill="${mix(p[1],p[4],.6)}"/>`;for(let i=0;i<14;i++){const y=H*(.66+r()*.32),x=sx+(r()-.5)*W*.2*(1+(y/H-.6)*4);g+=`<rect x="${x-W*.04}" y="${y}" width="${W*(.03+r()*.07)}" height="2" fill="${p[3]}" opacity="${.35+r()*.5}"/>`}g+=`<path d="M0 ${H} L0 ${H*.84} Q${W*.18} ${H*.78} ${W*.34} ${H*.9} L${W*.4} ${H}Z" fill="${p[4]}"/>`}
+  else if(kind==='city'){for(let L=0;L<2;L++){let x=-10;while(x<W){const w=W*(.04+r()*.07),h=H*(.15+r()*(L?.35:.25)),y=H*(L?.98:.8)-h;g+=`<rect x="${x}" y="${y}" width="${w}" height="${H}" fill="${mix(p[4],p[1],L?.92:.5)}"/>`;if(L)for(let k=0;k<6;k++)if(r()>.45)g+=`<rect x="${x+w*(.15+r()*.6)}" y="${y+h*r()*.85+6}" width="${Math.max(3,w*.12)}" height="${Math.max(4,h*.04)}" fill="${p[3]}" opacity=".85"/>`;x+=w+W*.006}}}
+  else if(kind==='forest'){for(let L=0;L<3;L++){g+=`<path d="${hills(r,W,H*(.7+L*.1),H*.08)}" fill="${mix(p[4],p[2],.3+L*.3)}"/>`;for(let i=0;i<10+L*4;i++){const x=r()*W,b=H*(.74+L*.1),h=H*(.18+r()*.14+L*.06),w=h*.32;g+=`<path d="M${x} ${b-h} L${x+w/2} ${b} L${x-w/2} ${b}Z" fill="${mix(p[4],p[1],.45+L*.25)}"/>`}}}
+  else if(kind==='portrait'){const cx=W*(.42+r()*.12);g=`<rect width="${W}" height="${H}" fill="${mix(p[1],p[4],.55)}"/><circle cx="${W*.68}" cy="${H*.3}" r="${H*.5}" fill="${p[2]}" opacity=".35"/><ellipse cx="${cx}" cy="${H*1.08}" rx="${W*.34}" ry="${H*.38}" fill="${p[4]}"/><rect x="${cx-W*.06}" y="${H*.52}" width="${W*.12}" height="${H*.25}" fill="${mix(p[2],p[4],.5)}"/><ellipse cx="${cx}" cy="${H*.42}" rx="${W*.14}" ry="${H*.17}" fill="${mix(p[2],p[3],.65)}"/><path d="M${cx-W*.15} ${H*.42} Q${cx-W*.16} ${H*.2} ${cx} ${H*.22} Q${cx+W*.18} ${H*.22} ${cx+W*.15} ${H*.46} Q${cx+W*.1} ${H*.3} ${cx} ${H*.3} Q${cx-W*.1} ${H*.3} ${cx-W*.15} ${H*.42}Z" fill="${p[4]}"/>`;return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`}
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky}${sun}${g}</svg>`;
+}
+// Muestras que se ven solo mientras photos.json esté vacío.
+const AR={l:[1500,1000],p:[1200,1500],s:[1200,1200],t:[1000,1500]};
+const SAMPLES=[['Última luz','Paisaje','sea','dusk','l'],['La hora azul','Ciudad','city','night','p'],['Bosque en calma','Naturaleza','forest','forest','p'],['Mirada','Retrato','portrait','gold','t'],['Cumbres','Paisaje','mountains','dawn','l'],['Niebla de enero','Naturaleza','mountains','mist','s'],['Avenida dorada','Ciudad','city','gold','l'],['Retrato en la ventana','Retrato','portrait','mist','p'],['Mar abierto','Paisaje','sea','sea','p']]
+  .map(([titulo,categoria,k,pal,a],i)=>({id:'m'+i,titulo,categoria,k,pal,seed:i*7919+101,w:AR[a][0],h:AR[a][1],fecha:`2026-${String(11-i).padStart(2,'0')}-0${1+i%9}T12:00:00`}));
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const fmt=new Intl.DateTimeFormat('es',{day:'numeric',month:'long',year:'numeric'});
+const when=o=>{const d=new Date(o.fecha);return isNaN(d)?'':fmt.format(d)};
+const title=o=>o.titulo||(o.categoria&&o.categoria!=='Otras'?o.categoria:'Sin título');
+const dims=o=>[o.w||1200,o.h||1200];
+const art=(o,W,H,lazy=true)=>o.src?`<img src="${esc(o.src)}" alt="${esc(title(o))}" width="${W}" height="${H}"${lazy?' loading="lazy"':''} decoding="async">`:scene(o.k,o.pal,o.seed,W,H);
+
+let photos=[],filter='Todas',shown=[],limit=PAGE;
+const wall=document.getElementById('wall'),chips=document.getElementById('chips'),more=document.getElementById('more');
+function cats(){const c=[...new Set(photos.map(p=>p.categoria||'Otras'))].sort((a,b)=>(a==='Otras')-(b==='Otras')||a.localeCompare(b,'es'));return c.length>1?['Todas',...c]:['Todas']}
+function renderChips(){const c=cats();chips.hidden=c.length<2;chips.innerHTML=c.map(x=>`<button class="chip" type="button" aria-pressed="${x===filter}" data-c="${esc(x)}">${esc(x)}</button>`).join('')}
+function renderWall(){
+  shown=photos.filter(p=>filter==='Todas'||(p.categoria||'Otras')===filter);
+  wall.innerHTML=shown.slice(0,limit).map((o,i)=>{const[W,H]=dims(o);return`<button class="tile" type="button" data-i="${i}" aria-label="Ampliar ${esc(title(o))}"><span class="ph" style="aspect-ratio:${W}/${H}">${art(o,W,H)}</span><span class="wl"><b>${esc(title(o))}</b><br><i>${esc(when(o))}</i></span></button>`}).join('');
+  more.hidden=shown.length<=limit;
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.c;limit=PAGE;renderChips();renderWall()});
+document.getElementById('moreBtn').addEventListener('click',()=>{limit+=PAGE;renderWall()});
+
+function renderAll(list,isSample){
+  photos=list;
+  document.getElementById('sampleNote').hidden=!isSample;
+  renderChips();renderWall();
+  const hero=photos.find(p=>(p.w||1)>(p.h||1)*1.2)||photos.find(p=>(p.w||1)>=(p.h||1))||photos[0];
+  const heroPh=document.getElementById('heroPh');
+  heroPh.innerHTML=hero.src?art(hero,hero.w,hero.h,false):scene('sea','dusk',101,1600,900);
+  document.getElementById('heroLabel').innerHTML=`<b>${esc(title(hero))}</b><br><i>${esc(when(hero))}</i>`;
+  document.getElementById('strip').innerHTML=photos.slice(0,10).map(o=>`<a href="${esc(o.enlace||'https://www.instagram.com/thelifetimegallery/')}" aria-label="${esc(title(o))} en Instagram"><div class="ph">${art(o,600,600)}</div></a>`).join('');
+}
+
+// Foto de "Sobre mí": sube un archivo sobre-mi.jpg al repositorio para usar tu retrato.
+const aboutPh=document.getElementById('aboutPh');
+aboutPh.innerHTML=scene('portrait','dawn',4242,800,1000);
+const me=new Image();me.onload=()=>{me.alt='Retrato del fotógrafo';aboutPh.replaceChildren(me)};me.src='sobre-mi.jpg';
+
+renderAll(SAMPLES,true);
+fetch('photos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(list=>{
+  list=(Array.isArray(list)?list:[]).filter(p=>p&&p.src&&!p.oculta);
+  if(list.length)renderAll(list,false);
+}).catch(()=>{});
+
+const lb=document.getElementById('lb'),lbPh=document.getElementById('lbPh'),lbCap=document.getElementById('lbCap');
+let cur=0;
+function openLb(i){if(!shown.length)return;cur=(i+shown.length)%shown.length;const o=shown[cur],[W,H]=dims(o);lbPh.style.setProperty('--ar',`${W}/${H}`);lbPh.style.setProperty('--arn',W/H);lbPh.innerHTML=art(o,W,H,false);lbCap.innerHTML=`<b>${esc(title(o))}</b><br><i>${esc(when(o))}</i>${o.enlace?` · <a href="${esc(o.enlace)}">Ver en Instagram</a>`:''}`;if(!lb.open)lb.showModal()}
+wall.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)openLb(+t.dataset.i)});
+document.getElementById('prev').onclick=()=>openLb(cur-1);
+document.getElementById('next').onclick=()=>openLb(cur+1);
+document.getElementById('close').onclick=()=>lb.close();
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+document.addEventListener('keydown',e=>{if(!lb.open)return;if(e.key==='ArrowLeft')openLb(cur-1);if(e.key==='ArrowRight')openLb(cur+1)});
+
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+const form=document.getElementById('form'),ok=document.getElementById('ok');
+form.addEventListener('submit',async e=>{e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim(),n=v('fn'),m=v('fe'),x=v('fm');
+  ok.classList.add('on');
+  if(!n||!/^\S+@\S+\.\S+$/.test(m)||!x){ok.textContent='Completa tu nombre, un correo válido y el mensaje.';return}
+  if(!FORM_ENDPOINT){ok.textContent='El formulario todavía no está conectado. Mientras tanto, escríbeme por mensaje directo en Instagram.';return}
+  ok.textContent='Enviando…';
+  try{const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{Accept:'application/json'},body:new FormData(form)});
+    if(!r.ok)throw 0;form.reset();ok.textContent=`Gracias, ${n}. He recibido tu mensaje y te responderé pronto.`;
+  }catch(_){ok.textContent='No se ha podido enviar. Prueba otra vez o escríbeme por Instagram.'}
+});
+}
+</script>
+</body>
+</html>
