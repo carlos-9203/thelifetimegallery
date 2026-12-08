@@ -30,7 +30,13 @@ Además de Instagram, puedes añadir fotos directamente: entra en la carpeta `su
 - **Título de cada foto**: es la primera línea del texto de la publicación, sin hashtags. Para fijar otro, edita la foto en `photos.json`, cambia `titulo` y añade `"tituloFijo": true` (igual con `categoria` y `"categoriaFija": true`).
 - **Ocultar una foto**: añade `"oculta": true` a esa foto en `photos.json`.
 - **Foto de "Sobre mí"**: sube tu retrato con el nombre `sobre-mi.jpg`.
-- **Formulario de contacto**: crea un formulario gratuito en formspree.io y pega su dirección en `FORM_ENDPOINT` dentro de `index.html`.
+- **Reservas y disponibilidad**: todo está en `reservas.json`.
+  - `formspree`: la dirección de tu formulario de formspree.io (las solicitudes de cita te llegan al correo).
+  - `dias_laborables`: 0 = domingo, 1 = lunes … 6 = sábado.
+  - `franjas`: las franjas que se pueden reservar (el `id` es el que usas en `ocupado`).
+  - `ocupado`: fecha `AAAA-MM-DD` y `"todo"`, `"mañana"` o `"tarde"`.
+  - `vacaciones`: periodos completos sin citas.
+  - `antelacion_minima_dias` y `meses_visibles`: cuánto margen pides y hasta cuándo se puede reservar.
 - **Dominio propio**: añade un archivo `CNAME` con tu dominio y configúralo en Settings → Pages.
 
 ## Probar en local
