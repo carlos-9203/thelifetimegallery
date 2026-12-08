@@ -65,6 +65,12 @@ nav a:hover{color:var(--acc)}
 .ph svg{display:block;width:100%;height:100%}
 .more{display:flex;justify-content:center;margin-top:8px}
 .more .btn{color:var(--ink)}
+.colabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:28px;align-items:start;margin-top:28px}
+.colab{min-width:0;display:flex;justify-content:center}
+.colab .instagram-media{margin:0!important;min-width:0!important;width:100%!important;max-width:540px!important;border-radius:6px!important}
+.colab-fb{display:flex;flex-direction:column;gap:6px;width:100%;padding:22px;border:1px solid var(--line);background:var(--wall);color:var(--ink);text-decoration:none;min-height:140px;justify-content:center}
+.colab-fb b{font-family:"Archivo",sans-serif}
+.colab-fb span{color:var(--mute);font-size:15px}
 .about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center}
 .about .ph{aspect-ratio:4/5}
 .about .ph img{width:100%;height:100%;object-fit:cover}
@@ -183,6 +189,12 @@ dialog::backdrop{background:rgba(10,10,10,.94)}
   <div class="wall" id="wall"></div>
   <div class="more" id="more" hidden><button class="btn" id="moreBtn" type="button">Ver más fotos</button></div>
   <p class="sample" id="sampleNote" hidden>Imágenes de muestra: en cuanto se conecte Instagram aparecerán aquí tus publicaciones.</p>
+</div></section>
+
+<section class="band" id="colaboraciones" hidden><div class="in">
+  <h2>Colaboraciones</h2>
+  <p class="lede">Publicaciones hechas junto a otras cuentas, tal como se ven en Instagram.</p>
+  <div class="colabs" id="colabs"></div>
 </div></section>
 
 <section class="band" id="sobre-mi" style="background:var(--wall)"><div class="in about">
@@ -313,10 +325,23 @@ aboutPh.innerHTML=scene('portrait','dawn',4242,800,1000);
 const me=new Image();me.onload=()=>{me.alt='Retrato del fotógrafo';aboutPh.replaceChildren(me)};me.src='sobre-mi.jpg';
 
 renderAll(SAMPLES,true);
-fetch('photos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(list=>{
+const getJSON=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const shortcode=u=>(String(u||'').match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/)||[])[1];
+Promise.all([getJSON('photos.json'),getJSON('colaboraciones.json')]).then(([list,col])=>{
   list=(Array.isArray(list)?list:[]).filter(p=>p&&p.src&&!p.oculta);
   if(list.length)renderAll(list,false);
-}).catch(()=>{});
+  // Colaboraciones de cuentas personales: no se pueden descargar, se muestran con el recuadro oficial de Instagram.
+  const ya=new Set(list.map(p=>shortcode(p.enlace)).filter(Boolean));
+  const items=(col?.colaboraciones||[]).map(c=>({cod:shortcode(c.enlace),cuenta:String(c.cuenta||'').replace(/^@/,'')})).filter(c=>c.cod&&!ya.has(c.cod));
+  if(!items.length)return;
+  const sec=document.getElementById('colaboraciones'),box=document.getElementById('colabs');
+  box.innerHTML=items.map(c=>{const url=`https://www.instagram.com/p/${encodeURIComponent(c.cod)}/`;
+    return`<div class="colab"><blockquote class="instagram-media" data-instgrm-permalink="${url}" data-instgrm-version="14" data-instgrm-captioned><a class="colab-fb" href="${url}" target="_blank" rel="noopener"><b>Ver la publicación en Instagram</b>${c.cuenta?`<span>Colaboración con @${esc(c.cuenta)}</span>`:''}</a></blockquote></div>`}).join('');
+  sec.hidden=false;
+  // El script de Instagram se carga solo cuando el visitante se acerca a la sección.
+  const load=()=>{if(window.instgrm){window.instgrm.Embeds.process();return}const sc=document.createElement('script');sc.async=true;sc.src='https://www.instagram.com/embed.js';sc.onload=()=>window.instgrm?.Embeds.process();document.body.appendChild(sc)};
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();load()}},{rootMargin:'600px'});io.observe(sec)}else load();
+});
 
 const lb=document.getElementById('lb'),lbPh=document.getElementById('lbPh'),lbCap=document.getElementById('lbCap');
 let cur=0,sub=0;
