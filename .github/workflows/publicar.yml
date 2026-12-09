@@ -40,6 +40,8 @@ jobs:
           node scripts/importar-subidas.mjs
 
       - name: Instalar ffmpeg (para comprimir los vídeos)
+        timeout-minutes: 4
+        continue-on-error: true
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
 
       - name: Descargar publicaciones nuevas de Instagram
