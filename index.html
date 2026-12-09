@@ -167,6 +167,15 @@ document.addEventListener('keydown',e=>{if(!lb.open)return;if(e.key==='ArrowLeft
 
 document.getElementById('yr').textContent=new Date().getFullYear();
 
+// Enlaces dentro de esta página (Galería, logo): misma transición que al cambiar de página.
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(!a||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const h=a.getAttribute('href'),t=h.length>1&&document.getElementById(h.slice(1));if(!t)return;
+  e.preventDefault();
+  document.startViewTransition(()=>{t.scrollIntoView({behavior:'instant'});history.pushState(null,'',h)});
+});
+
 }
 </script>
 </body>
