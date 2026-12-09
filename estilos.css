@@ -168,3 +168,18 @@ header{view-transition-name:cabecera}
 @keyframes vt-salir{to{opacity:0;transform:translateY(-8px)}}
 @keyframes vt-entrar{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+/* Animación de entrada al abrir la web */
+.entrada header{animation:e-baja .6s cubic-bezier(.2,.7,.2,1) both}
+.entrada main{animation:e-sube .7s .08s cubic-bezier(.2,.7,.2,1) both}
+.entrada main:has(.hero){animation:e-aparece .6s both}
+.entrada .hero .ph img{animation:e-zoom 1.8s cubic-bezier(.2,.7,.2,1) both}
+.entrada .hero .cap>*{animation:e-sube .8s cubic-bezier(.2,.7,.2,1) both}
+.entrada .hero .cap>:nth-child(1){animation-delay:.25s}
+.entrada .hero .cap>:nth-child(2){animation-delay:.4s}
+.entrada .hero .cap>:nth-child(3){animation-delay:.55s}
+.entrada .hero .label{animation:e-aparece .8s .8s both}
+@keyframes e-baja{from{opacity:0;transform:translateY(-10px)}}
+@keyframes e-sube{from{opacity:0;transform:translateY(18px)}}
+@keyframes e-aparece{from{opacity:0}}
+@keyframes e-zoom{from{opacity:0;transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.entrada *{animation:none!important}}
