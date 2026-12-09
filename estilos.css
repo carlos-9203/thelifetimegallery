@@ -159,3 +159,4 @@ dialog::backdrop{background:rgba(10,10,10,.94)}
 .about.page .btn{margin-top:28px}
 nav a[aria-current=page]{color:var(--acc)}
 
+.ptitle{font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:-.03em;margin:0 0 16px;font-weight:800}

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121212">
+<title>Reservar · The Lifetime Gallery</title>
+<link rel="icon" type="image/png" href="favicon.png?v=perfil1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=perfil1">
+<meta name="description" content="Reserva una sesión de fotos con The Lifetime Gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=2">
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="./">The Lifetime Gallery</a>
+  <nav aria-label="Principal"><a href="./#galeria">Galería</a><a href="sobre-mi.html">Sobre mí</a><a href="reservar.html" aria-current="page">Reservar</a></nav>
+</div></header>
+
+<main>
+<section class="band" id="reservar"><div class="in">
+  <h1 class="ptitle">Reserva una sesión</h1>
+  <p class="lede">Elige un día libre en el calendario y la franja que mejor te venga. Te confirmo la cita por correo en menos de 48 horas.</p>
+  <div class="book">
+    <div class="cal" id="cal">
+      <div class="calhead"><h3 id="calTitle" aria-live="polite"></h3><div class="calnav"><button type="button" id="calPrev" aria-label="Mes anterior">←</button><button type="button" id="calNext" aria-label="Mes siguiente">→</button></div></div>
+      <div class="grid7" id="calDow" aria-hidden="true"></div>
+      <div class="grid7" id="calDays"></div>
+      <div class="legend"><span><i class="lg-free"></i>Libre</span><span><i class="lg-part"></i>Solo una franja libre</span><span><i class="lg-busy"></i>Completo</span></div>
+    </div>
+    <form id="form" novalidate>
+      <p class="picked" id="picked" aria-live="polite">Elige un día en el calendario.</p>
+      <fieldset class="slots" id="slots"><legend>Franja</legend></fieldset>
+      <div class="full"><label for="ft">Tipo de sesión</label><select id="ft" name="tipo"></select></div>
+      <div><label for="fn">Nombre</label><input id="fn" name="nombre" autocomplete="name" required></div>
+      <div><label for="fe">Correo electrónico</label><input id="fe" name="email" type="email" autocomplete="email" required></div>
+      <div class="full"><label for="fp">Teléfono <span class="opt">(opcional)</span></label><input id="fp" name="telefono" type="tel" autocomplete="tel"></div>
+      <div class="full"><label for="fm">Cuéntame qué tienes en mente</label><textarea id="fm" name="mensaje" placeholder="Lugar, número de personas, idea de la sesión…"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="fg">No rellenar</label><input id="fg" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+      <button class="btn" type="submit" id="send">Solicitar cita</button>
+      <p class="ok" id="ok" role="status"></p>
+    </form>
+  </div>
+  <p class="sample">La disponibilidad es orientativa: la cita queda reservada cuando te la confirmo. Para otras consultas, escríbeme por <a href="https://www.instagram.com/thelifetimegallery/">Instagram</a>.</p>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <span class="brand">The Lifetime Gallery</span>
+  <span>© <span id="yr">2026</span> · Todas las fotografías tienen derechos de autor</span>
+  <a href="https://www.instagram.com/thelifetimegallery/">@thelifetimegallery</a>
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+// ---------- Reservas ----------
+// Todo se configura en reservas.json (formulario, días, franjas y días ocupados).
+const DEF={formspree:'',dias_laborables:[0,6],antelacion_minima_dias:2,meses_visibles:4,
+  franjas:[{id:'mañana',nombre:'Mañana',horario:'10:00 – 14:00'},{id:'tarde',nombre:'Tarde',horario:'17:00 – 20:30'}],
+  tipos_de_sesion:['Retrato','Pareja','Familia','Evento','Marca o producto','Otra'],ocupado:{},vacaciones:[]};
+let R=DEF,sel=null;
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=k=>{const[y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
+const today=new Date();today.setHours(0,0,0,0);
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const longFmt=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const monFmt=new Intl.DateTimeFormat('es',{month:'long',year:'numeric'});
+let vy=today.getFullYear(),vm=today.getMonth();
+function busySlots(d){
+  const k=key(d);
+  if((R.vacaciones||[]).some(v=>k>=v.desde&&k<=(v.hasta||v.desde)))return R.franjas.map(f=>f.id);
+  const o=R.ocupado?.[k];if(!o)return[];
+  if(o==='todo')return R.franjas.map(f=>f.id);
+  return(Array.isArray(o)?o:[o]).map(x=>String(x).toLowerCase());
+}
+function stateOf(d){
+  const min=addDays(today,R.antelacion_minima_dias||0),max=new Date(today.getFullYear(),today.getMonth()+(R.meses_visibles||4),0);
+  if(d<min)return d<today?'past':'closed';
+  if(d>max)return'out';
+  if(!(R.dias_laborables||[]).includes(d.getDay()))return'closed';
+  const b=busySlots(d),free=R.franjas.filter(f=>!b.includes(f.id)).length;
+  return free===0?'busy':free<R.franjas.length?'part':'free';
+}
+const LABEL={free:'libre',part:'una franja libre',busy:'completo',closed:'no disponible',past:'pasado',out:'aún no disponible'};
+const calDays=document.getElementById('calDays');
+function renderCal(){
+  document.getElementById('calTitle').textContent=monFmt.format(new Date(vy,vm,1));
+  const first=new Date(vy,vm,1),off=(first.getDay()+6)%7,n=new Date(vy,vm+1,0).getDate();
+  let h='';for(let i=0;i<off;i++)h+='<span></span>';
+  for(let i=1;i<=n;i++){const d=new Date(vy,vm,i),st=stateOf(d),k=key(d),can=st==='free'||st==='part';
+    h+=`<button type="button" class="day ${st}${k===key(today)?' today':''}" data-k="${k}" aria-pressed="${sel===k}" aria-label="${longFmt.format(d)}, ${LABEL[st]}"${can?'':' aria-disabled="true"'}>${i}</button>`}
+  calDays.innerHTML=h;
+  const maxM=today.getMonth()+(R.meses_visibles||4)-1,cur=vy*12+vm,base=today.getFullYear()*12;
+  document.getElementById('calPrev').disabled=cur<=base+today.getMonth();
+  document.getElementById('calNext').disabled=cur>=base+maxM;
+}
+function renderSlots(){
+  const b=sel?busySlots(parse(sel)):[];
+  document.getElementById('slots').innerHTML='<legend>Franja</legend>'+R.franjas.map((f,i)=>{const dis=!sel||b.includes(f.id);
+    return`<label class="slot"><input type="radio" name="franja" data-id="${esc(f.id)}" value="${esc(f.nombre+' ('+f.horario+')')}" ${dis?'disabled':''}><span>${esc(f.nombre)}<small>${esc(f.horario)}</small></span></label>`}).join('');
+  const first=document.querySelector('#slots input:not(:disabled)');if(first)first.checked=true;
+  document.getElementById('picked').innerHTML=sel?`Día elegido: <b>${esc(longFmt.format(parse(sel)))}</b>`:'Elige un día en el calendario.';
+}
+function pick(k){sel=k;renderCal();renderSlots()}
+calDays.addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||b.getAttribute('aria-disabled'))return;pick(b.dataset.k)});
+document.getElementById('calPrev').onclick=()=>{vm--;if(vm<0){vm=11;vy--}renderCal()};
+document.getElementById('calNext').onclick=()=>{vm++;if(vm>11){vm=0;vy++}renderCal()};
+document.getElementById('calDow').innerHTML=['L','M','X','J','V','S','D'].map(x=>`<span class="dow">${x}</span>`).join('');
+function initBooking(cfg){
+  R={...DEF,...cfg};
+  document.getElementById('ft').innerHTML=R.tipos_de_sesion.map(t=>`<option>${esc(t)}</option>`).join('');
+  // Primer día con hueco, para que el formulario ya muestre sus franjas.
+  sel=null;for(let i=0;i<200;i++){const d=addDays(today,i),st=stateOf(d);if(st==='free'||st==='part'){sel=key(d);vy=d.getFullYear();vm=d.getMonth();break}}
+  renderCal();renderSlots();
+}
+initBooking({});
+fetch('reservas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(c=>{if(c)initBooking(c)}).catch(()=>{});
+
+const form=document.getElementById('form'),ok=document.getElementById('ok'),send=document.getElementById('send');
+const say=(t,cls,field)=>{ok.textContent=t;ok.className='ok on '+(cls||'');form.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(field){const f=document.getElementById(field);f.setAttribute('aria-invalid','true');f.focus()}};
+form.addEventListener('submit',async e=>{e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim(),n=v('fn'),m=v('fe');
+  const fr=form.querySelector('input[name=franja]:checked'),franja=fr?.value||'',frId=fr?.dataset.id||'';
+  if(!sel||!franja)return say('Elige un día libre y una franja en el calendario.','bad');
+  if(!n)return say('Escribe tu nombre.','bad','fn');
+  if(!/^\S+@\S+\.\S+$/.test(m))return say('Revisa tu correo electrónico: así te puedo confirmar la cita.','bad','fe');
+  if(!R.formspree)return say('Las reservas online todavía no están activadas. Mientras tanto, escríbeme por mensaje directo en Instagram.','bad');
+  const fd=new FormData(form),fecha=longFmt.format(parse(sel));
+  fd.set('fecha',fecha);fd.set('fecha_iso',sel);fd.set('franja',franja);
+  fd.set('_subject',`Solicitud de cita: ${v('ft')} el ${fecha} (${franja})`);
+  if(R.repositorio){
+    // Enlaces para el correo: al pulsarlos se crea un issue en GitHub y la web marca/libera la franja.
+    const gh=(acc)=>`https://github.com/${R.repositorio}/issues/new?title=${encodeURIComponent(`${acc} ${sel} ${frId}`)}&body=${encodeURIComponent('Pulsa "Create" (o "Submit new issue") y la web se actualizará sola en 2–3 minutos.')}`;
+    fd.set('ACEPTAR (marcar ocupado en la web)',gh('Ocupar'));
+    fd.set('Si se cancela (liberar la franja)',gh('Liberar'));
+  }
+  send.disabled=true;say('Enviando…');
+  try{const r=await fetch(R.formspree,{method:'POST',headers:{Accept:'application/json'},body:fd});
+    if(!r.ok)throw 0;
+    form.reset();say(`¡Gracias, ${n}! He recibido tu solicitud para el ${fecha} (${franja}). Te escribiré a ${m} para confirmarla.`,'good');renderSlots();
+  }catch(_){say('No se ha podido enviar. Prueba otra vez en un momento o escríbeme por Instagram.','bad')}
+  finally{send.disabled=false}
+});
+}
+</script>
+</body>
+</html>
