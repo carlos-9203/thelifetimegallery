@@ -160,3 +160,11 @@ dialog::backdrop{background:rgba(10,10,10,.94)}
 nav a[aria-current=page]{color:var(--acc)}
 
 .ptitle{font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:-.03em;margin:0 0 16px;font-weight:800}
+/* Transición suave entre páginas (Chrome, Edge y Safari recientes; en otros navegadores cambia sin animación) */
+@view-transition{navigation:auto}
+header{view-transition-name:cabecera}
+::view-transition-old(root){animation:vt-salir .22s ease-in both}
+::view-transition-new(root){animation:vt-entrar .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes vt-salir{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vt-entrar{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
