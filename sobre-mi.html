@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121212">
+<title>Sobre mí · The Lifetime Gallery</title>
+<link rel="icon" type="image/png" href="favicon.png?v=perfil1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=perfil1">
+<meta name="description" content="Sobre mí: el fotógrafo detrás de The Lifetime Gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=1">
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="./">The Lifetime Gallery</a>
+  <nav aria-label="Principal"><a href="./#galeria">Galería</a><a href="sobre-mi.html" aria-current="page">Sobre mí</a><a href="./#reservar">Reservar</a></nav>
+</div></header>
+
+<main>
+<section class="band"><div class="in about page">
+  <div class="ph"><img src="sobre-mi.jpg" alt="Carlos en su moto en una carretera de Canarias" width="1333" height="2000"></div>
+  <div>
+    <h1>Sobre mí</h1>
+    <!-- Escribe aquí tu presentación: cada párrafo entre <p> y </p>. -->
+    <p>Soy Carlos Alonso, fotógrafo en Gran Canaria. Muy pronto podrás leer aquí un poco más sobre mí y sobre cómo trabajo.</p>
+    <div class="facts">
+      <div><b>Temas</b><span>Motor, animales, Canarias y viajes</span></div>
+      <div><b>Desde</b><span>Gran Canaria</span></div>
+      <div><b>Instagram</b><span><a href="https://www.instagram.com/thelifetimegallery/">@thelifetimegallery</a></span></div>
+    </div>
+    <a class="btn solid" href="./#reservar">Reserva una sesión</a>
+  </div>
+</div></section>
+
+<section class="band ig" id="instagram"><div class="in">
+  <div>
+    <h2>Sígueme en Instagram</h2>
+    <p class="lede">Lo último que he publicado. Cada foto lleva a su publicación original.</p>
+  </div>
+  <a class="btn" href="https://www.instagram.com/thelifetimegallery/">Abrir Instagram</a>
+</div>
+<div class="in"><div class="strip" id="strip"></div></div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <span class="brand">The Lifetime Gallery</span>
+  <span>© <span id="yr">2026</span> · Todas las fotografías tienen derechos de autor</span>
+  <a href="https://www.instagram.com/thelifetimegallery/">@thelifetimegallery</a>
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('yr').textContent=new Date().getFullYear();
+fetch('photos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(list=>{
+  const fotos=(Array.isArray(list)?list:[]).filter(p=>p&&p.src&&!p.oculta).slice(0,12);
+  document.getElementById('strip').innerHTML=fotos.map(o=>`<a href="${esc(o.enlace||'https://www.instagram.com/thelifetimegallery/')}" aria-label="Ver en Instagram"><div class="ph"><img src="${esc(o.src)}" alt="${esc(o.titulo||'Fotografía')}" loading="lazy"></div></a>`).join('');
+});
+}
+</script>
+</body>
+</html>
