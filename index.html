@@ -12,7 +12,7 @@
 <meta name="description" content="The Lifetime Gallery: fotografía de luz, lugares y personas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=6">
+<link rel="stylesheet" href="estilos.css?v=7">
 <script>
 // Animación de entrada al abrir la web (no se repite al pasar de una página a otra: ahí ya hay transición).
 document.documentElement.classList.add('entrada');
@@ -35,31 +35,6 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)document.documentElement.c
     <a class="btn solid" href="#galeria">Ver la galería</a>
   </div>
   <div class="label" id="heroLabel"></div>
-</section>
-
-<section class="cinta" id="cinta" aria-hidden="true">
-  <div class="fila" id="fila1"></div>
-  <div class="fila hueca" id="fila2"></div>
-</section>
-
-<section class="band cifras" id="cifras" hidden><div class="in">
-  <div><b data-n="0" id="nPub">0</b><span>publicaciones</span></div>
-  <div><b data-n="0" id="nFot">0</b><span>fotografías</span></div>
-  <div><b data-n="0" id="nVid">0</b><span>vídeos</span></div>
-  <div><b data-n="0" id="nTem">0</b><span>temas</span></div>
-</div></section>
-
-<section class="recorrido" id="recorrido" hidden aria-label="Recorrido por temas">
-  <div class="fijo">
-    <div class="capas" id="capas"></div>
-    <div class="texto">
-      <span class="num" id="rNum"></span>
-      <h2 id="rTit"></h2>
-      <p id="rSub"></p>
-      <a class="btn solid" id="rBtn" href="#galeria">Ver fotos</a>
-    </div>
-    <div class="barra"><i id="rBar"></i></div>
-  </div>
 </section>
 
 <section class="band" id="galeria"><div class="in">
@@ -143,7 +118,6 @@ document.getElementById('moreBtn').addEventListener('click',()=>{limit+=PAGE;ren
 
 function renderAll(list,isSample){
   photos=list;
-  if(!isSample)montarScroll(list);
   document.getElementById('sampleNote').hidden=!isSample;
   renderChips();renderWall();
   // Portada fija: id de la publicación de Instagram (si se borra, se elige sola).
@@ -199,69 +173,11 @@ document.addEventListener('keydown',e=>{if(!lb.open)return;if(e.key==='ArrowLeft
 
 document.getElementById('yr').textContent=new Date().getFullYear();
 
-// ---------- Efectos al hacer scroll ----------
-const MOV=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TEMAS={Motor:'Curvas, circuitos y rallies.',Animales:'La vida salvaje, de cerca.',Canarias:'Las islas, a cualquier hora.',Viajes:'Lugares que merece la pena recordar.'};
-let story=[];
-function montarScroll(list){
-  const temas=[...new Set(list.map(p=>p.categoria).filter(c=>c&&c!=='Otras'))];
-  // Cinta de texto gigante con los temas.
-  const t=(temas.length?temas:['Fotografía']).map(x=>x.toUpperCase()).join(' · ')+' · ';
-  document.getElementById('fila1').textContent=t.repeat(4);
-  document.getElementById('fila2').textContent=t.repeat(4);
-  // Cifras.
-  const fotos=list.reduce((n,p)=>n+fotosDe(p).filter(f=>!f.video).length,0),vids=list.reduce((n,p)=>n+fotosDe(p).filter(f=>f.video).length,0);
-  [['nPub',list.length],['nFot',fotos],['nVid',vids],['nTem',temas.length]].forEach(([id,n])=>{const b=document.getElementById(id);b.dataset.n=n;b.textContent=MOV?'0':n});
-  document.getElementById('cifras').hidden=false;
-  // Recorrido: una foto por tema (la más reciente horizontal), a pantalla completa.
-  story=temas.map(c=>{const ps=list.filter(p=>p.categoria===c&&p.id!=='17850709335543572');const p=ps.find(p=>p.w>p.h*1.2)||ps[0]||list.find(p=>p.categoria===c);return{c,p,n:list.filter(p=>p.categoria===c).length}}).filter(x=>x.p);
-  const rec=document.getElementById('recorrido');
-  if(story.length<2){rec.hidden=true;return}
-  rec.hidden=false;rec.style.setProperty('--pasos',story.length);
-  document.getElementById('capas').innerHTML=story.map((x,i)=>`<div class="capa${i?'':' on'}"><img src="${esc(x.p.src)}" alt="" loading="${i?'lazy':'eager'}" decoding="async"></div>`).join('');
-  paso=-1;onScroll();
-}
-let paso=-1;
-function ponPaso(i){
-  if(i===paso)return;paso=i;const x=story[i];
-  document.querySelectorAll('#capas .capa').forEach((c,k)=>c.classList.toggle('on',k===i));
-  document.getElementById('rNum').textContent=`${String(i+1).padStart(2,'0')} / ${String(story.length).padStart(2,'0')}`;
-  document.getElementById('rTit').textContent=x.c;
-  document.getElementById('rSub').textContent=`${TEMAS[x.c]||''} ${x.n} ${x.n===1?'publicación':'publicaciones'}.`.trim();
-  const b=document.getElementById('rBtn');b.textContent=`Ver ${x.c.toLowerCase()}`;b.dataset.c=x.c;
-  const t=document.querySelector('.recorrido .texto');t.classList.remove('entra');void t.offsetWidth;t.classList.add('entra');
-}
-document.getElementById('rBtn').addEventListener('click',()=>{filter=document.getElementById('rBtn').dataset.c||'Todas';limit=PAGE;renderChips();renderWall()});
-const hero=document.getElementById('inicio'),heroPh=document.getElementById('heroPh'),heroCap=hero.querySelector('.cap');
-const f1=document.getElementById('fila1'),f2=document.getElementById('fila2'),cinta=document.getElementById('cinta');
-let pend=false;
-function onScroll(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;
-  const vh=innerHeight,y=scrollY;
-  if(MOV){
-    // Portada: la foto se acerca y el título sube y se desvanece.
-    const h=hero.offsetHeight,k=Math.min(1,Math.max(0,y/h));
-    heroPh.style.transform=`scale(${1+k*.12}) translateY(${k*h*.18}px)`;
-    heroCap.style.transform=`translateY(${-k*h*.25}px)`;heroCap.style.opacity=1-k*1.3;
-    // Cinta: las dos filas se mueven en sentidos contrarios.
-    const r=cinta.getBoundingClientRect(),p=(vh-r.top)/(vh+r.height);
-    if(p>-0.2&&p<1.2){f1.style.transform=`translateX(${-p*35}%)`;f2.style.transform=`translateX(${-35+p*35}%)`}
-  }
-  // Recorrido: cada tramo de pantalla cambia de tema.
-  const rec=document.getElementById('recorrido');
-  if(!rec.hidden&&story.length){const r=rec.getBoundingClientRect(),tot=rec.offsetHeight-vh,q=Math.min(1,Math.max(0,-r.top/tot));
-    ponPaso(Math.min(story.length-1,Math.floor(q*story.length)));
-    document.getElementById('rBar').style.transform=`scaleX(${q})`;
-    if(MOV){const c=document.querySelectorAll('#capas .capa')[paso],loc=q*story.length-paso;if(c)c.style.setProperty('--z',1.04+loc*.08)}}
-})}
-addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
-// Las cifras cuentan hacia arriba y las fotos de la galería aparecen al entrar en pantalla.
-if(MOV&&'IntersectionObserver' in window){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);
-    if(e.target.id==='cifras'){e.target.querySelectorAll('b').forEach(b=>{const n=+b.dataset.n,t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/1400);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
-    else e.target.classList.add('visto')}),{rootMargin:'0px 0px -8% 0px'});
-  io.observe(document.getElementById('cifras'));
-  new MutationObserver(()=>wall.querySelectorAll('.tile:not(.obs)').forEach(t=>{t.classList.add('obs');io.observe(t)})).observe(wall,{childList:true});
-  wall.querySelectorAll('.tile').forEach(t=>{t.classList.add('obs');io.observe(t)});
+// Las fotos de la galería aparecen suavemente al entrar en pantalla.
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);e.target.classList.add('visto')}}),{rootMargin:'0px 0px -8% 0px'});
+  const obs=()=>wall.querySelectorAll('.tile:not(.obs)').forEach(t=>{t.classList.add('obs');io.observe(t)});
+  new MutationObserver(obs).observe(wall,{childList:true});obs();
   document.documentElement.classList.add('anim');
 }
 
