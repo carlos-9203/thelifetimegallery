@@ -1,0 +1,31 @@
+{
+  "_ayuda": "Lugares del mapa. Cada publicación va al PRIMER lugar cuya palabra aparezca en su texto (sin importar mayúsculas ni tildes). Para añadir un sitio nuevo copia una línea y cambia nombre, palabras y coordenadas (lat, lon; se sacan de Google Maps con clic derecho). En 'publicaciones' puedes fijar a mano el lugar de una publicación concreta por su id, o poner \"\" para quitarla del mapa.",
+  "lugares": [
+    {"nombre": "Aeropuerto de Gran Canaria", "palabras": ["aeropuerto de gran canaria"], "lat": 27.9319, "lon": -15.3866},
+    {"nombre": "Pico de las Nieves, Gran Canaria", "palabras": ["pico de las nieves"], "lat": 27.9606, "lon": -15.5714},
+    {"nombre": "Mirador de La Atalaya, Santa Brígida", "palabras": ["mirador de la atalaya"], "lat": 28.0465, "lon": -15.4740},
+    {"nombre": "Valle de San Roque, Gran Canaria", "palabras": ["valle de san roque"], "lat": 27.9930, "lon": -15.4790},
+    {"nombre": "Salinetas, Gran Canaria", "palabras": ["salinetas"], "lat": 28.0227, "lon": -15.3833},
+    {"nombre": "Telde, Gran Canaria", "palabras": ["rallytelde", "telde"], "lat": 27.9924, "lon": -15.4192},
+    {"nombre": "Rally Islas Canarias, Gran Canaria", "palabras": ["rallyislascanarias"], "lat": 28.0997, "lon": -15.4134},
+    {"nombre": "Barranco de Pecenescal, Fuerteventura", "palabras": ["pecenescal"], "lat": 28.0890, "lon": -14.3560},
+    {"nombre": "Fuerteventura", "palabras": ["fuerteventura"], "lat": 28.3587, "lon": -14.0537},
+    {"nombre": "Gran Canaria", "palabras": ["gran canaria"], "lat": 27.9580, "lon": -15.5920},
+    {"nombre": "Ámsterdam, Países Bajos", "palabras": ["amsterdam"], "lat": 52.3676, "lon": 4.9041},
+    {"nombre": "Schagen, Países Bajos", "palabras": ["schagen"], "lat": 52.7870, "lon": 4.7990},
+    {"nombre": "Países Bajos", "palabras": ["paises bajos", "netherlands"], "lat": 52.1326, "lon": 5.2913},
+    {"nombre": "Luxemburgo", "palabras": ["luxemburgo", "luxembourg"], "lat": 49.6116, "lon": 6.1319},
+    {"nombre": "Bruselas, Bélgica", "palabras": ["bruselas", "brussels"], "lat": 50.8503, "lon": 4.3517},
+    {"nombre": "Viena, Austria", "palabras": ["viena", "vienna"], "lat": 48.2082, "lon": 16.3738},
+    {"nombre": "Budapest, Hungría", "palabras": ["budapest"], "lat": 47.4979, "lon": 19.0402},
+    {"nombre": "Copenhague, Dinamarca", "palabras": ["copenhague", "copenhagen"], "lat": 55.6761, "lon": 12.5683},
+    {"nombre": "Estocolmo, Suecia", "palabras": ["estocolmo", "stockholm"], "lat": 59.3293, "lon": 18.0686},
+    {"nombre": "Green Lakes, Lituania", "palabras": ["green lake", "greenlake"], "lat": 54.7608, "lon": 25.3247},
+    {"nombre": "Trakai, Lituania", "palabras": ["trakai"], "lat": 54.6378, "lon": 24.9343},
+    {"nombre": "Vilna, Lituania", "palabras": ["vilna", "vilnius"], "lat": 54.6872, "lon": 25.2797},
+    {"nombre": "Riga, Letonia", "palabras": ["riga"], "lat": 56.9496, "lon": 24.1052},
+    {"nombre": "Varsovia, Polonia", "palabras": ["varsovia", "warsaw"], "lat": 52.2297, "lon": 21.0122},
+    {"nombre": "Białka Tatrzańska, Polonia", "palabras": ["bialka", "zakopane"], "lat": 49.3906, "lon": 20.1069}
+  ],
+  "publicaciones": {}
+}

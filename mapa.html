@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121212">
+<title>Mapa · The Lifetime Gallery</title>
+<link rel="icon" type="image/png" href="favicon.png?v=perfil1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=perfil1">
+<meta name="description" content="Mapa de los lugares fotografiados por The Lifetime Gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<link rel="stylesheet" href="estilos.css?v=8">
+<script>
+// Animación de entrada al abrir la web (no se repite al pasar de una página a otra: ahí ya hay transición).
+document.documentElement.classList.add('entrada');
+addEventListener('pagereveal',e=>{if(e.viewTransition)document.documentElement.classList.remove('entrada')});
+</script>
+
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="./">The Lifetime Gallery</a>
+  <nav aria-label="Principal"><a href="./#galeria">Galería</a><a href="mapa.html" aria-current="page">Mapa</a><a href="sobre-mi.html">Sobre mí</a><a href="reservar.html">Reservar</a></nav>
+</div></header>
+
+<main>
+<section class="band mapa-cab"><div class="in">
+  <h1 class="ptitle">Mapa</h1>
+  <p class="lede" id="mapaLede">Los lugares donde he hecho fotos. Pulsa un punto para ver sus publicaciones.</p>
+</div></section>
+<div id="mapa" class="mapa" role="region" aria-label="Mapa de lugares"></div>
+</main>
+
+<footer class="band"><div class="in">
+  <span class="brand">The Lifetime Gallery</span>
+  <span>© <span id="yr">2026</span> · Todas las fotografías tienen derechos de autor</span>
+  <a href="https://www.instagram.com/thelifetimegallery/">@thelifetimegallery</a>
+</div></footer>
+
+
+<dialog id="lb" aria-label="Foto ampliada"><div class="lb">
+  <div class="ph" id="lbPh"></div>
+  <div class="lbbar"><span class="wl" id="lbCap"></span>
+    <div class="lbbtns"><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Siguiente">→</button><button id="close" aria-label="Cerrar">✕</button></div>
+  </div>
+</div></dialog>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const fmt=new Intl.DateTimeFormat('es',{day:'numeric',month:'long',year:'numeric'});
+const when=o=>{const d=new Date(o.fecha);return isNaN(d)?'':fmt.format(d)};
+const title=o=>o.titulo||(o.categoria&&o.categoria!=='Otras'?o.categoria:'Sin título');
+const fotosDe=o=>o.fotos?.length?o.fotos:[{src:o.src,w:o.w,h:o.h}];
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+// Mapa oscuro, a juego con la web.
+const map=L.map('mapa',{worldCopyJump:true,minZoom:2,zoomControl:true,attributionControl:true}).setView([40,0],3);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:18,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+const grupo=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:46,
+  iconCreateFunction:c=>{const n=c.getAllChildMarkers().reduce((s,m)=>s+m.options.n,0);return L.divIcon({html:`<span>${n}</span>`,className:'pin grupo',iconSize:[44,44]})}});
+map.addLayer(grupo);
+
+let shown=[],cur=0,sub=0;
+const getJSON=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all([getJSON('photos.json'),getJSON('lugares.json')]).then(([list,cfg])=>{
+  list=(Array.isArray(list)?list:[]).filter(p=>p&&p.src&&!p.oculta);
+  const lugares=(cfg?.lugares||[]).map(l=>({...l,claves:(l.palabras||[]).map(norm),posts:[]}));
+  const fijas=cfg?.publicaciones||{};
+  for(const p of list){
+    let l;
+    if(p.id in fijas){l=lugares.find(x=>x.nombre===fijas[p.id])}
+    else{const t=norm(p.texto||p.titulo);l=lugares.find(x=>x.claves.some(k=>t.includes(k)))}
+    if(l)l.posts.push(p);
+  }
+  const con=lugares.filter(l=>l.posts.length&&isFinite(l.lat)&&isFinite(l.lon));
+  const total=con.reduce((s,l)=>s+l.posts.length,0);
+  document.getElementById('mapaLede').textContent=`${con.length} lugares y ${total} publicaciones. Pulsa un punto para verlas.`;
+  for(const l of con){
+    const m=L.marker([l.lat,l.lon],{n:l.posts.length,title:l.nombre,icon:L.divIcon({html:`<span>${l.posts.length}</span>`,className:'pin',iconSize:[34,34]})});
+    m.bindPopup(()=>{
+      const d=document.createElement('div');d.className='pop';
+      d.innerHTML=`<b>${esc(l.nombre)}</b><span>${l.posts.length} ${l.posts.length===1?'publicación':'publicaciones'}</span><div class="mini">${l.posts.map((p,i)=>`<button type="button" data-i="${i}" aria-label="Ampliar ${esc(title(p))}"><img src="${esc(p.src)}" alt="" loading="lazy">${fotosDe(p).length>1?`<i>${fotosDe(p).length}</i>`:''}</button>`).join('')}</div>`;
+      d.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){shown=l.posts;openLb(+b.dataset.i)}});
+      return d},{maxWidth:340,minWidth:240,autoPanPadding:[24,24]});
+    grupo.addLayer(m);
+  }
+  if(con.length)map.fitBounds(L.latLngBounds(con.map(l=>[l.lat,l.lon])),{padding:[40,40],maxZoom:6});
+});
+
+// Visor como en la galería.
+const lb=document.getElementById('lb'),lbPh=document.getElementById('lbPh'),lbCap=document.getElementById('lbCap');
+function openLb(i,j=0){if(!shown.length)return;cur=(i+shown.length)%shown.length;const o=shown[cur],fs=fotosDe(o);sub=j<0?fs.length-1:Math.min(j,fs.length-1);
+  const f=fs[sub],W=f.w||1200,H=f.h||1200;
+  lbPh.style.setProperty('--ar',`${W}/${H}`);lbPh.style.setProperty('--arn',W/H);
+  lbPh.innerHTML=f.video?`<video src="${esc(f.video)}" poster="${esc(f.src)}" controls playsinline preload="metadata" width="${W}" height="${H}" aria-label="${esc(title(o))}, vídeo"></video>`:`<img src="${esc(f.src)}" alt="${esc(title(o))}${fs.length>1?`, foto ${sub+1} de ${fs.length}`:''}" width="${W}" height="${H}">`;
+  const vid=lbPh.querySelector('video');if(vid){vid.play?.().catch(()=>{})}
+  lbCap.innerHTML=`<b>${esc(title(o))}</b>${fs.length>1?` <span class="count">· ${sub+1} / ${fs.length}</span>`:''}<br><i>${esc(when(o))}</i>${o.enlace?` · <a href="${esc(o.enlace)}">Ver en Instagram</a>`:''}`;
+  const nx=fs[sub+1];if(nx){const im=new Image();im.src=nx.src}
+  if(!lb.open)lb.showModal()}
+function step(d){const n=fotosDe(shown[cur]).length,j=sub+d;if(j>=0&&j<n)openLb(cur,j);else openLb(cur+d,d<0?-1:0)}
+document.getElementById('prev').onclick=()=>step(-1);
+document.getElementById('next').onclick=()=>step(1);
+let tx=null;lbPh.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});lbPh.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>45)step(dx<0?1:-1)});
+document.getElementById('close').onclick=()=>lb.close();
+lb.addEventListener('close',()=>{lbPh.innerHTML=''});
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+document.addEventListener('keydown',e=>{if(!lb.open)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+}
+</script>
+</body>
+</html>
