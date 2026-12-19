@@ -224,6 +224,18 @@ for (const post of posts) {
   });
 }
 
+// PRUEBA TEMPORAL: ¿da la API la ubicación de las publicaciones? (resultado en prueba-ubicacion.json)
+{
+  const res = {};
+  for (const id of ['18024431423157330', '18048476120074507', '17850709335543572', '17984713955832239']) {
+    for (const f of ['location', 'location{id,name,latitude,longitude}']) {
+      try { res[`${id} ${f}`] = await getJSON(`${API}/${id}?fields=${encodeURIComponent('id,' + f)}&access_token=${encodeURIComponent(TOKEN)}`); }
+      catch (e) { res[`${id} ${f}`] = String(e.message).slice(0, 300); }
+    }
+  }
+  await fs.writeFile('prueba-ubicacion.json', JSON.stringify(res, null, 1) + '\n');
+}
+
 // Foto de perfil → icono de la pestaña (favicon.png redondo) y de la pantalla de inicio (apple-touch-icon.png).
 try {
   const yo = await getJSON(`${API}/${cuenta}?fields=profile_picture_url&access_token=${encodeURIComponent(TOKEN)}`);
