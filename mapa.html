@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/MarkerCluster.css">
-<link rel="stylesheet" href="estilos.css?v=8">
+<link rel="stylesheet" href="estilos.css?v=9">
 <script>
 // Animación de entrada al abrir la web (no se repite al pasar de una página a otra: ahí ya hay transición).
 document.documentElement.classList.add('entrada');
@@ -63,8 +63,9 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 
 // Mapa oscuro, a juego con la web.
 const map=L.map('mapa',{worldCopyJump:true,minZoom:2,zoomControl:true,attributionControl:true}).setView([40,0],3);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:18,
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+// Mapa de OpenStreetMap (gratuito y sin clave), oscurecido con CSS para ir a juego con la web.
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 const grupo=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:46,
   iconCreateFunction:c=>{const n=c.getAllChildMarkers().reduce((s,m)=>s+m.options.n,0);return L.divIcon({html:`<span>${n}</span>`,className:'pin grupo',iconSize:[44,44]})}});
 map.addLayer(grupo);
