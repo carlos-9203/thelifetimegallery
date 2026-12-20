@@ -253,3 +253,11 @@ header{view-transition-name:cabecera}
   .mapa{height:72svh}
 }
 @media(prefers-reduced-motion:reduce){.panel,.panel.abierto,.menu{transition:none}}
+.pl{display:grid;gap:8px;padding-bottom:12px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;text-align:left;border:1px solid var(--line);background:#161616;color:var(--ink);padding:10px 12px;border-radius:4px;cursor:pointer;font:600 15px "Archivo",sans-serif}
+.pr:hover{border-color:var(--mute)}
+.pr .cc{color:var(--acc)}
+.pr .prog{grid-column:1/-1;height:4px}
+.pr .rs{grid-column:1/-1;color:var(--mute);font:13px/1.4 "Newsreader",serif}
+.cont .p small{opacity:.7}
+.panel .total span{line-height:1.5}

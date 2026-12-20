@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/MarkerCluster.css">
-<link rel="stylesheet" href="estilos.css?v=12">
+<link rel="stylesheet" href="estilos.css?v=13">
 <script>
 // Animación de entrada al abrir la web (no se repite al pasar de una página a otra: ahí ya hay transición).
 document.documentElement.classList.add('entrada');
@@ -36,8 +36,8 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)document.documentElement.c
 <div class="mapawrap">
   <div id="mapa" class="mapa" role="region" aria-label="Mapa de lugares"></div>
   <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="panel" hidden><span class="rayas" aria-hidden="true"><i></i><i></i><i></i></span><span>Desafío <b id="mBadge"></b></span></button>
-  <aside class="panel" id="panel" inert aria-label="Desafío: dar la vuelta al mundo">
-    <div class="phead"><span class="asa" aria-hidden="true"></span><h2>Desafío: dar la vuelta al mundo</h2><button type="button" class="pclose" id="pClose" aria-label="Cerrar">✕</button></div>
+  <aside class="panel" id="panel" inert aria-label="Desafío: provincias del mundo">
+    <div class="phead"><span class="asa" aria-hidden="true"></span><h2>Desafío: provincias del mundo</h2><button type="button" class="pclose" id="pClose" aria-label="Cerrar">✕</button></div>
     <div class="pcuerpo">
       <div class="total"><b id="dNum">0</b><span id="dTxt"></span></div>
       <div class="prog"><i id="dBar"></i></div>
@@ -108,40 +108,75 @@ Promise.all([getJSON('photos.json'),getJSON('lugares.json'),getJSON('paises.json
     grupo.addLayer(m);
   }
   if(con.length)map.fitBounds(L.latLngBounds(con.map(l=>[l.lat,l.lon])),{padding:[40,40],maxZoom:6});
-  if(geo)desafio(geo,new Set([...con.map(l=>l.pais),...(cfg?.visitados_sin_fotos||[])].filter(Boolean).map(x=>String(x).toUpperCase())));
+  if(geo)desafio(geo,new Set([...con.map(l=>l.pais),...(cfg?.visitados_sin_fotos||[])].filter(Boolean).map(x=>String(x).toUpperCase())),con);
 });
 
-// ---------- Desafío: países visitados y por visitar ----------
-let capa,modo='visitados',vis=new Set();
-const estilo=f=>{const v=vis.has(f.id),t=f.properties.t;
-  if(modo==='visitados')return v?{color:'#8ea2ff',weight:1.2,fillColor:'#8ea2ff',fillOpacity:.38}:{color:'#ffffff',weight:.5,opacity:.12,fillOpacity:0};
-  return v?{color:'#8ea2ff',weight:.6,opacity:.4,fillColor:'#8ea2ff',fillOpacity:.08}:t?{color:'#fff',weight:.4,opacity:.1,fillOpacity:0}:{color:'#ffb36b',weight:.8,opacity:.6,fillColor:'#ffb36b',fillOpacity:.22}};
-function desafio(topo,visitados){
+// ---------- Desafío: provincias y regiones visitadas ----------
+// Cada país tiene su archivo en regiones/XX.json (provincias, estados o regiones de Natural Earth).
+// Una región cuenta como visitada si alguno de los lugares del mapa cae dentro de ella.
+let capa,modo='visitados',vis=new Set(),idx={},nombres={},contDe={},regCapas={},regVis={},lugaresPts=[];
+const AZUL='#8ea2ff',NAR='#ffb36b';
+const estiloPais=f=>{const v=vis.has(f.id),t=f.properties.t,cargado=!!regCapas[f.id];
+  if(cargado)return{color:'#fff',weight:.8,opacity:.25,fillOpacity:0};
+  if(modo==='visitados')return v?{color:AZUL,weight:1.2,fillColor:AZUL,fillOpacity:.25}:{color:'#fff',weight:.5,opacity:.12,fillOpacity:0};
+  return t?{color:'#fff',weight:.4,opacity:.1,fillOpacity:0}:{color:NAR,weight:.6,opacity:.5,fillColor:NAR,fillOpacity:.2}};
+const estiloReg=k=>f=>{const v=regVis[k]?.has(f.properties.n);
+  if(modo==='visitados')return v?{color:AZUL,weight:1,fillColor:AZUL,fillOpacity:.5}:{color:'#fff',weight:.5,opacity:.22,fillColor:'#fff',fillOpacity:.03};
+  return v?{color:AZUL,weight:.6,opacity:.5,fillColor:AZUL,fillOpacity:.12}:{color:NAR,weight:.7,opacity:.7,fillColor:NAR,fillOpacity:.25}};
+// Punto dentro de polígono (lon, lat).
+function dentro(pt,g){const anillo=r=>{let d=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)d=!d}return d};
+  const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+  return polys.some(p=>anillo(p[0])&&!p.slice(1).some(anillo))}
+const cache={};
+function regionesDe(k){return cache[k]??=fetch(`regiones/${k}.json`).then(r=>r.ok?r.json():null).then(t=>t?topojson.feature(t,t.objects[Object.keys(t.objects)[0]]):null).catch(()=>null)}
+async function mostrarRegiones(k){
+  if(regCapas[k])return regCapas[k];
+  const geo=await regionesDe(k);if(!geo)return null;
+  regVis[k]??=new Set();
+  regCapas[k]=L.geoJSON(geo,{style:estiloReg(k),onEachFeature:(f,l)=>{
+    l.bindTooltip(()=>`<b>${esc(f.properties.n)}</b><br>${esc(nombres[k]||'')} · ${regVis[k].has(f.properties.n)?'✓ Visitada':'Por visitar'}`,{sticky:true,className:'tip'})}}).addTo(map);
+  regCapas[k].bringToBack();capa.bringToBack();capa.setStyle(estiloPais);
+  return regCapas[k]}
+async function desafio(topo,visitados,lugares){
   vis=visitados;
-  const geo=topojson.feature(topo,topo.objects.countries);
+  const [geo,ind]=await Promise.all([Promise.resolve(topojson.feature(topo,topo.objects.countries)),getJSON('regiones/_indice.json')]);
+  idx=ind||{};
   // Rusia y Fiyi cruzan el meridiano 180: se pasan sus longitudes negativas al otro lado para que no crucen el mapa.
-  geo.features.forEach(f=>{const g=f.geometry;if(!g)return;(g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(poly=>poly.forEach(r=>{if(r.some((p,i)=>i&&Math.abs(p[0]-r[i-1][0])>180))r.forEach(p=>{if(p[0]<0)p[0]+=360})}))});
-  capa=L.geoJSON(geo,{style:estilo,onEachFeature:(f,l)=>{
-    l.bindTooltip(`<b>${esc(f.properties.n)}</b><br>${vis.has(f.id)?'✓ Visitado':f.properties.t?'Territorio':'Por visitar'}`,{sticky:true,className:'tip'});
-    l.on('click',()=>map.fitBounds(l.getBounds(),{padding:[30,30],maxZoom:7}))}}).addTo(map);
+  geo.features.forEach(f=>{nombres[f.id]=f.properties.n;contDe[f.id]=f.properties.c;const g=f.geometry;if(!g)return;(g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(poly=>poly.forEach(r=>{if(r.some((p,i)=>i&&Math.abs(p[0]-r[i-1][0])>180))r.forEach(p=>{if(p[0]<0)p[0]+=360})}))});
+  capa=L.geoJSON(geo,{style:estiloPais,onEachFeature:(f,l)=>{
+    l.bindTooltip(()=>`<b>${esc(f.properties.n)}</b><br>${f.properties.t?'Territorio':`${regVis[f.id]?.size||0} / ${idx[f.id]||0} regiones`}`,{sticky:true,className:'tip'});
+    l.on('click',()=>{mostrarRegiones(f.id);map.fitBounds(l.getBounds(),{padding:[30,30],maxZoom:7})})}}).addTo(map);
   capa.bringToBack();
-  const paises=geo.features.filter(f=>!f.properties.t),hechos=paises.filter(f=>vis.has(f.id));
-  document.getElementById('dNum').textContent=`${hechos.length} / ${paises.length}`;
-  document.getElementById('dTxt').textContent=`países visitados · ${(hechos.length*100/paises.length).toFixed(1).replace('.',',')} % del mundo`;
-  document.getElementById('dBar').style.transform=`scaleX(${hechos.length/paises.length})`;
-  const conts={};paises.forEach(f=>(conts[f.properties.c]??=[]).push(f));
-  const orden=Object.keys(conts).sort((a,b)=>conts[b].filter(f=>vis.has(f.id)).length-conts[a].filter(f=>vis.has(f.id)).length||a.localeCompare(b,'es'));
-  const cmp=(a,b)=>a.properties.n.localeCompare(b.properties.n,'es');
-  document.getElementById('dConts').innerHTML=orden.map(c=>{const fs=conts[c].sort(cmp),v=fs.filter(f=>vis.has(f.id)),p=fs.filter(f=>!vis.has(f.id));
-    return`<details class="cont"${v.length?' open':''}><summary><span class="cn">${esc(c)}</span><span class="cc">${v.length} / ${fs.length}</span><span class="prog"><i style="transform:scaleX(${v.length/fs.length})"></i></span></summary>
-      ${v.length?`<p class="lbl">Visitados</p><div class="ps">${v.map(f=>`<button type="button" class="p si" data-id="${f.id}">✓ ${esc(f.properties.n)}</button>`).join('')}</div>`:''}
-      <p class="lbl">Por visitar</p><div class="ps">${p.map(f=>`<button type="button" class="p" data-id="${f.id}">${esc(f.properties.n)}</button>`).join('')}</div></details>`}).join('');
-  document.getElementById('mBadge').textContent=`${hechos.length}/${paises.length}`;document.getElementById('menuBtn').hidden=false;
+  // Regiones visitadas: se cargan las de los países visitados y se mira en cuál cae cada lugar.
+  for(const k of vis){const g=await regionesDe(k);regVis[k]=new Set();
+    if(g)for(const l of lugares.filter(l=>l.pais===k&&!l.solo_pais)){
+      let f=g.features.find(f=>dentro([l.lon,l.lat],f.geometry));
+      // En la costa el contorno simplificado puede dejar el punto fuera: se toma la región más cercana.
+      if(!f){let best=1e9;for(const x of g.features){const gg=x.geometry,ps=(gg.type==='Polygon'?[gg.coordinates]:gg.coordinates).flat(2);for(const[px,py]of ps){const d=(px-l.lon)**2*Math.cos(l.lat*Math.PI/180)**2+(py-l.lat)**2;if(d<best){best=d;f=x}}}if(best>0.25)f=null}
+      if(f)regVis[k].add(f.properties.n)}
+    await mostrarRegiones(k)}
+  pintarPanel(geo.features.filter(f=>!f.properties.t&&idx[f.id]));
 }
-document.getElementById('dConts').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b||!capa)return;
-  capa.eachLayer(l=>{if(l.feature.id===b.dataset.id){if(matchMedia('(max-width:700px)').matches)abrir(false);map.fitBounds(l.getBounds(),{padding:[30,30],maxZoom:6});l.openTooltip(l.getBounds().getCenter())}})});
+const n1=x=>x.toLocaleString('es');
+function pintarPanel(paises){
+  const tot=paises.reduce((s,f)=>s+idx[f.id],0),hechas=paises.reduce((s,f)=>s+(regVis[f.id]?.size||0),0),pv=paises.filter(f=>vis.has(f.id)).length;
+  document.getElementById('dNum').textContent=`${n1(hechas)} / ${n1(tot)}`;
+  document.getElementById('dTxt').innerHTML=`provincias y regiones visitadas · ${(hechas*100/tot).toFixed(1).replace('.',',')} %<br>${pv} de ${paises.length} países`;
+  document.getElementById('dBar').style.transform=`scaleX(${hechas/tot})`;
+  const conts={};paises.forEach(f=>(conts[f.properties.c]??=[]).push(f));
+  const hv=fs=>fs.reduce((s,f)=>s+(regVis[f.id]?.size||0),0),ht=fs=>fs.reduce((s,f)=>s+idx[f.id],0);
+  const orden=Object.keys(conts).sort((a,b)=>hv(conts[b])-hv(conts[a])||a.localeCompare(b,'es'));
+  const cmp=(a,b)=>(regVis[b.id]?.size||0)/idx[b.id]-(regVis[a.id]?.size||0)/idx[a.id]||a.properties.n.localeCompare(b.properties.n,'es');
+  document.getElementById('dConts').innerHTML=orden.map(c=>{const fs=conts[c].sort(cmp),v=fs.filter(f=>vis.has(f.id)),p=fs.filter(f=>!vis.has(f.id));
+    return`<details class="cont"${v.length?' open':''}><summary><span class="cn">${esc(c)}</span><span class="cc">${n1(hv(fs))} / ${n1(ht(fs))}</span><span class="prog"><i style="transform:scaleX(${hv(fs)/ht(fs)})"></i></span></summary>
+      ${v.length?`<p class="lbl">Empezados</p><div class="pl">${v.map(f=>{const h=regVis[f.id]?.size||0;return`<button type="button" class="pr" data-id="${f.id}"><span>${esc(f.properties.n)}</span><span class="cc">${h} / ${idx[f.id]}</span><span class="prog"><i style="transform:scaleX(${h/idx[f.id]})"></i></span><span class="rs">${[...(regVis[f.id]||[])].sort().map(esc).join(' · ')}</span></button>`}).join('')}</div>`:''}
+      <p class="lbl">Por visitar</p><div class="ps">${p.map(f=>`<button type="button" class="p" data-id="${f.id}">${esc(f.properties.n)} <small>0/${idx[f.id]}</small></button>`).join('')}</div></details>`}).join('');
+  document.getElementById('mBadge').textContent=`${hechas}/${n1(tot)}`;document.getElementById('menuBtn').hidden=false;
+}
+document.getElementById('dConts').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b||!capa)return;const k=b.dataset.id;
+  capa.eachLayer(l=>{if(l.feature.id===k){if(matchMedia('(max-width:700px)').matches)abrir(false);mostrarRegiones(k);map.fitBounds(l.getBounds(),{padding:[30,30],maxZoom:7})}})});
 document.querySelector('.vista').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;modo=b.dataset.v;
-  document.querySelectorAll('.vista [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(capa)capa.setStyle(estilo);
+  document.querySelectorAll('.vista [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(capa)capa.setStyle(estiloPais);for(const k in regCapas)regCapas[k].setStyle(estiloReg(k));
   if(modo==='pendientes')map.setView([25,10],2);});
 
 const panel=document.getElementById('panel'),menuBtn=document.getElementById('menuBtn');

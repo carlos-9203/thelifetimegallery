@@ -1,5 +1,5 @@
 {
- "_ayuda": "Lugares del mapa. Cada publicación va al PRIMER lugar cuya palabra aparezca en su texto (sin importar mayúsculas ni tildes). Para añadir un sitio nuevo copia una línea y cambia nombre, palabras y coordenadas (lat, lon; se sacan de Google Maps con clic derecho). En 'publicaciones' puedes fijar a mano el lugar de una publicación concreta por su id, o poner \"\" para quitarla del mapa. 'pais' es el código de dos letras del país (ES, FR, IT...): sirve para colorear el país en el desafío. En 'visitados_sin_fotos' puedes añadir códigos de países donde has estado aunque no tengas publicaciones.",
+ "_ayuda": "Lugares del mapa. Cada publicación va al PRIMER lugar cuya palabra aparezca en su texto (sin importar mayúsculas ni tildes). Para añadir un sitio nuevo copia una línea y cambia nombre, palabras y coordenadas (lat, lon; se sacan de Google Maps con clic derecho). En 'publicaciones' puedes fijar a mano el lugar de una publicación concreta por su id, o poner \"\" para quitarla del mapa. 'pais' es el código de dos letras del país (ES, FR, IT...): sirve para colorear el país en el desafío. En 'visitados_sin_fotos' puedes añadir códigos de países donde has estado aunque no tengas publicaciones. 'solo_pais': true indica que el lugar es el país entero (no suma ninguna provincia en el desafío).",
  "lugares": [
   {
    "nombre": "Aeropuerto de Gran Canaria",
@@ -118,7 +118,8 @@
    ],
    "lat": 52.1326,
    "lon": 5.2913,
-   "pais": "NL"
+   "pais": "NL",
+   "solo_pais": true
   },
   {
    "nombre": "Luxemburgo",
@@ -245,7 +246,8 @@
    ],
    "lat": 55.1694,
    "lon": 23.8813,
-   "pais": "LT"
+   "pais": "LT",
+   "solo_pais": true
   }
  ],
  "publicaciones": {
