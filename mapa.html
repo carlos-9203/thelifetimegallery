@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/MarkerCluster.css">
-<link rel="stylesheet" href="estilos.css?v=11">
+<link rel="stylesheet" href="estilos.css?v=12">
 <script>
 // Animación de entrada al abrir la web (no se repite al pasar de una página a otra: ahí ya hay transición).
 document.documentElement.classList.add('entrada');
@@ -36,11 +36,13 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)document.documentElement.c
 <div class="mapawrap">
   <div id="mapa" class="mapa" role="region" aria-label="Mapa de lugares"></div>
   <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="panel" hidden><span class="rayas" aria-hidden="true"><i></i><i></i><i></i></span><span>Desafío <b id="mBadge"></b></span></button>
-  <aside class="panel" id="panel" hidden aria-label="Desafío: dar la vuelta al mundo">
-    <div class="phead"><h2>Desafío: dar la vuelta al mundo</h2><button type="button" class="pclose" id="pClose" aria-label="Cerrar">✕</button></div>
-    <div class="total"><b id="dNum">0</b><span id="dTxt"></span></div>
-    <div class="prog"><i id="dBar"></i></div>
-    <div class="conts" id="dConts"></div>
+  <aside class="panel" id="panel" inert aria-label="Desafío: dar la vuelta al mundo">
+    <div class="phead"><span class="asa" aria-hidden="true"></span><h2>Desafío: dar la vuelta al mundo</h2><button type="button" class="pclose" id="pClose" aria-label="Cerrar">✕</button></div>
+    <div class="pcuerpo">
+      <div class="total"><b id="dNum">0</b><span id="dTxt"></span></div>
+      <div class="prog"><i id="dBar"></i></div>
+      <div class="conts" id="dConts"></div>
+    </div>
   </aside>
 </div>
 </main>
@@ -143,9 +145,9 @@ document.querySelector('.vista').addEventListener('click',e=>{const b=e.target.c
   if(modo==='pendientes')map.setView([25,10],2);});
 
 const panel=document.getElementById('panel'),menuBtn=document.getElementById('menuBtn');
-function abrir(si){panel.hidden=!si;menuBtn.setAttribute('aria-expanded',si);menuBtn.classList.toggle('on',si)}
-menuBtn.onclick=()=>abrir(panel.hidden);document.getElementById('pClose').onclick=()=>abrir(false);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!lb.open)abrir(false)});
+function abrir(si){panel.classList.toggle('abierto',si);panel.inert=!si;menuBtn.setAttribute('aria-expanded',si);menuBtn.classList.toggle('on',si);if(si)setTimeout(()=>document.getElementById('pClose').focus({preventScroll:true}),50);else if(panel.contains(document.activeElement))menuBtn.focus({preventScroll:true})}
+menuBtn.onclick=()=>abrir(!panel.classList.contains('abierto'));document.getElementById('pClose').onclick=()=>abrir(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('abierto')&&!lb.open)abrir(false)});
 
 // Visor como en la galería.
 const lb=document.getElementById('lb'),lbPh=document.getElementById('lbPh'),lbCap=document.getElementById('lbCap');

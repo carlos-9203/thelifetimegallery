@@ -212,19 +212,13 @@ header{view-transition-name:cabecera}
 .tip b{font-family:"Archivo",sans-serif}
 .leaflet-tooltip-left.tip::before{border-left-color:#333}.leaflet-tooltip-right.tip::before{border-right-color:#333}
 .mapawrap{position:relative}
-.menu{position:absolute;z-index:1001;top:12px;right:12px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid #444;background:#1b1b1b;color:#fff;font:700 15px "Archivo",sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .menu b{color:var(--acc);margin-left:4px}
-.menu.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}.menu.on b{color:var(--onacc)}
 .rayas{display:grid;gap:4px;width:18px}.rayas i{display:block;height:2px;background:currentColor;border-radius:1px}
 .menu:focus-visible,.pclose:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.panel{position:absolute;z-index:1000;top:0;right:0;bottom:0;width:min(420px,100%);overflow:auto;overscroll-behavior:contain;background:rgba(18,18,18,.96);backdrop-filter:blur(6px);border-left:1px solid var(--line);padding:68px 20px 24px}
-.phead{display:flex;justify-content:space-between;align-items:start;gap:12px}
-.panel h2{font-size:24px;margin:0}
-.pclose{min-width:40px;min-height:40px;border:1px solid #444;background:transparent;color:#fff;cursor:pointer;font-size:16px}
 .panel .total{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:14px}
 .panel .total b{font:800 44px/1 "Archivo",sans-serif;letter-spacing:-.03em}
 .panel .total span{color:var(--mute);font-size:15px}
-.panel>.prog{margin:12px 0 18px}
+.pcuerpo>.prog{margin:12px 0 18px}
 .panel .cont{padding:0 14px}
 .conts{display:grid;gap:10px}
 .cont{border:1px solid var(--line);background:var(--wall);padding:0 18px}
@@ -239,4 +233,23 @@ header{view-transition-name:cabecera}
 .cont .p{border:1px solid var(--line);background:transparent;color:var(--mute);font:14px "Newsreader",serif;padding:4px 10px;border-radius:999px;cursor:pointer}
 .cont .p:hover{color:var(--ink);border-color:var(--mute)}
 .cont .p.si{color:var(--onacc);background:var(--acc);border-color:var(--acc);font-weight:600}
-@media(max-width:700px){.panel{padding-top:64px}.mapa{height:72svh}}
+/* Desplegable del desafío */
+.menu{position:absolute;z-index:1001;top:12px;right:12px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid #444;border-radius:4px;background:#1b1b1b;color:#fff;font:700 15px "Archivo",sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4);transition:opacity .2s,transform .2s}
+.menu.on{opacity:0;transform:translateX(8px);pointer-events:none}
+.panel{position:absolute;z-index:1002;top:12px;right:12px;bottom:12px;width:min(400px,calc(100% - 24px));display:flex;flex-direction:column;background:rgba(20,20,20,.97);backdrop-filter:blur(8px);border:1px solid #333;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden;
+  transform:translateX(calc(100% + 24px));opacity:0;visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .25s,visibility 0s .35s}
+.panel.abierto{transform:none;opacity:1;visibility:visible;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .25s,visibility 0s}
+.phead{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 16px 14px 20px;border-bottom:1px solid #2c2c2c}
+.panel h2{font-size:20px;margin:0;line-height:1.15}
+.pclose{flex:none;min-width:40px;min-height:40px;border:1px solid #444;border-radius:4px;background:transparent;color:#fff;cursor:pointer;font-size:16px}
+.pclose:hover{background:#2a2a2a}
+.pcuerpo{overflow:auto;overscroll-behavior:contain;padding:4px 20px 20px;flex:1}
+.asa{display:none}
+@media(max-width:700px){
+  .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:78%;border-radius:14px 14px 0 0;border-width:1px 0 0;transform:translateY(100%)}
+  .panel.abierto{transform:none}
+  .phead{padding-top:22px}
+  .asa{display:block;position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#555}
+  .mapa{height:72svh}
+}
+@media(prefers-reduced-motion:reduce){.panel,.panel.abierto,.menu{transition:none}}
