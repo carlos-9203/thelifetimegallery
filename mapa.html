@@ -128,7 +128,7 @@ function dentro(pt,g){const anillo=r=>{let d=false;for(let i=0,j=r.length-1;i<r.
   const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
   return polys.some(p=>anillo(p[0])&&!p.slice(1).some(anillo))}
 const cache={};
-function regionesDe(k){return cache[k]??=fetch(`regiones/${k}.json`).then(r=>r.ok?r.json():null).then(t=>t?topojson.feature(t,t.objects[Object.keys(t.objects)[0]]):null).catch(()=>null)}
+function regionesDe(k){return cache[k]??=fetch(`regiones/${k}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>t?topojson.feature(t,t.objects[Object.keys(t.objects)[0]]):null).catch(()=>null)}
 async function mostrarRegiones(k){
   if(regCapas[k])return regCapas[k];
   const geo=await regionesDe(k);if(!geo)return null;
