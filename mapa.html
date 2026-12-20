@@ -117,7 +117,7 @@ Promise.all([getJSON('photos.json'),getJSON('lugares.json'),getJSON('paises.json
 let capa,modo='visitados',vis=new Set(),idx={},nombres={},contDe={},regCapas={},regVis={},lugaresPts=[];
 const AZUL='#8ea2ff',NAR='#ffb36b';
 const estiloPais=f=>{const v=vis.has(f.id),t=f.properties.t,cargado=!!regCapas[f.id];
-  if(cargado)return{color:'#fff',weight:.8,opacity:.25,fillOpacity:0};
+  if(cargado)return{stroke:false,fillOpacity:0};
   if(modo==='visitados')return v?{color:AZUL,weight:1.2,fillColor:AZUL,fillOpacity:.25}:{color:'#fff',weight:.5,opacity:.12,fillOpacity:0};
   return t?{color:'#fff',weight:.4,opacity:.1,fillOpacity:0}:{color:NAR,weight:.6,opacity:.5,fillColor:NAR,fillOpacity:.2}};
 const estiloReg=k=>f=>{const v=regVis[k]?.has(f.properties.n);
