@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/MarkerCluster.css">
-<link rel="stylesheet" href="estilos.css?v=9">
+<link rel="stylesheet" href="estilos.css?v=10">
 <script>
 // Animación de entrada al abrir la web (no se repite al pasar de una página a otra: ahí ya hay transición).
 document.documentElement.classList.add('entrada');
@@ -32,7 +32,15 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)document.documentElement.c
   <h1 class="ptitle">Mapa</h1>
   <p class="lede" id="mapaLede">Los lugares donde he hecho fotos. Pulsa un punto para ver sus publicaciones.</p>
 </div></section>
+<div class="in vista" role="group" aria-label="Qué resaltar en el mapa"><button class="chip" type="button" data-v="visitados" aria-pressed="true">Visitados</button><button class="chip" type="button" data-v="pendientes" aria-pressed="false">Por visitar</button></div>
 <div id="mapa" class="mapa" role="region" aria-label="Mapa de lugares"></div>
+
+<section class="band desafio" id="desafio" hidden><div class="in">
+  <h2>Desafío: dar la vuelta al mundo</h2>
+  <div class="total"><b id="dNum">0</b><span id="dTxt"></span></div>
+  <div class="prog"><i id="dBar"></i></div>
+  <div class="conts" id="dConts"></div>
+</div></section>
 </main>
 
 <footer class="band"><div class="in">
@@ -72,7 +80,7 @@ map.addLayer(grupo);
 
 let shown=[],cur=0,sub=0;
 const getJSON=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-Promise.all([getJSON('photos.json'),getJSON('lugares.json')]).then(([list,cfg])=>{
+Promise.all([getJSON('photos.json'),getJSON('lugares.json'),getJSON('paises.json')]).then(([list,cfg,geo])=>{
   list=(Array.isArray(list)?list:[]).filter(p=>p&&p.src&&!p.oculta);
   const lugares=(cfg?.lugares||[]).map(l=>({...l,claves:(l.palabras||[]).map(norm),posts:[]}));
   const fijas=cfg?.publicaciones||{};
@@ -95,7 +103,38 @@ Promise.all([getJSON('photos.json'),getJSON('lugares.json')]).then(([list,cfg])=
     grupo.addLayer(m);
   }
   if(con.length)map.fitBounds(L.latLngBounds(con.map(l=>[l.lat,l.lon])),{padding:[40,40],maxZoom:6});
+  if(geo)desafio(geo,new Set([...con.map(l=>l.pais),...(cfg?.visitados_sin_fotos||[])].filter(Boolean).map(x=>String(x).toUpperCase())));
 });
+
+// ---------- Desafío: países visitados y por visitar ----------
+let capa,modo='visitados',vis=new Set();
+const estilo=f=>{const v=vis.has(f.id),t=f.properties.t;
+  if(modo==='visitados')return v?{color:'#8ea2ff',weight:1.2,fillColor:'#8ea2ff',fillOpacity:.38}:{color:'#ffffff',weight:.5,opacity:.12,fillOpacity:0};
+  return v?{color:'#8ea2ff',weight:.6,opacity:.4,fillColor:'#8ea2ff',fillOpacity:.08}:t?{color:'#fff',weight:.4,opacity:.1,fillOpacity:0}:{color:'#ffb36b',weight:.8,opacity:.6,fillColor:'#ffb36b',fillOpacity:.22}};
+function desafio(geo,visitados){
+  vis=visitados;
+  capa=L.geoJSON(geo,{style:estilo,onEachFeature:(f,l)=>{
+    l.bindTooltip(`<b>${esc(f.properties.n)}</b><br>${vis.has(f.id)?'✓ Visitado':f.properties.t?'Territorio':'Por visitar'}`,{sticky:true,className:'tip'});
+    l.on('click',()=>map.fitBounds(l.getBounds(),{padding:[30,30],maxZoom:7}))}}).addTo(map);
+  capa.bringToBack();
+  const paises=geo.features.filter(f=>!f.properties.t),hechos=paises.filter(f=>vis.has(f.id));
+  document.getElementById('dNum').textContent=`${hechos.length} / ${paises.length}`;
+  document.getElementById('dTxt').textContent=`países visitados · ${(hechos.length*100/paises.length).toFixed(1).replace('.',',')} % del mundo`;
+  document.getElementById('dBar').style.transform=`scaleX(${hechos.length/paises.length})`;
+  const conts={};paises.forEach(f=>(conts[f.properties.c]??=[]).push(f));
+  const orden=Object.keys(conts).sort((a,b)=>conts[b].filter(f=>vis.has(f.id)).length-conts[a].filter(f=>vis.has(f.id)).length||a.localeCompare(b,'es'));
+  const cmp=(a,b)=>a.properties.n.localeCompare(b.properties.n,'es');
+  document.getElementById('dConts').innerHTML=orden.map(c=>{const fs=conts[c].sort(cmp),v=fs.filter(f=>vis.has(f.id)),p=fs.filter(f=>!vis.has(f.id));
+    return`<details class="cont"${v.length?' open':''}><summary><span class="cn">${esc(c)}</span><span class="cc">${v.length} / ${fs.length}</span><span class="prog"><i style="transform:scaleX(${v.length/fs.length})"></i></span></summary>
+      ${v.length?`<p class="lbl">Visitados</p><div class="ps">${v.map(f=>`<button type="button" class="p si" data-id="${f.id}">✓ ${esc(f.properties.n)}</button>`).join('')}</div>`:''}
+      <p class="lbl">Por visitar</p><div class="ps">${p.map(f=>`<button type="button" class="p" data-id="${f.id}">${esc(f.properties.n)}</button>`).join('')}</div></details>`}).join('');
+  document.getElementById('desafio').hidden=false;
+}
+document.getElementById('dConts').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b||!capa)return;
+  capa.eachLayer(l=>{if(l.feature.id===b.dataset.id){document.getElementById('mapa').scrollIntoView({behavior:'smooth',block:'center'});map.fitBounds(l.getBounds(),{padding:[30,30],maxZoom:6});l.openTooltip(l.getBounds().getCenter())}})});
+document.querySelector('.vista').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;modo=b.dataset.v;
+  document.querySelectorAll('.vista [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(capa)capa.setStyle(estilo);
+  if(modo==='pendientes')map.setView([25,10],2);});
 
 // Visor como en la galería.
 const lb=document.getElementById('lb'),lbPh=document.getElementById('lbPh'),lbCap=document.getElementById('lbCap');

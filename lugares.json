@@ -1,5 +1,5 @@
 {
- "_ayuda": "Lugares del mapa. Cada publicación va al PRIMER lugar cuya palabra aparezca en su texto (sin importar mayúsculas ni tildes). Para añadir un sitio nuevo copia una línea y cambia nombre, palabras y coordenadas (lat, lon; se sacan de Google Maps con clic derecho). En 'publicaciones' puedes fijar a mano el lugar de una publicación concreta por su id, o poner \"\" para quitarla del mapa.",
+ "_ayuda": "Lugares del mapa. Cada publicación va al PRIMER lugar cuya palabra aparezca en su texto (sin importar mayúsculas ni tildes). Para añadir un sitio nuevo copia una línea y cambia nombre, palabras y coordenadas (lat, lon; se sacan de Google Maps con clic derecho). En 'publicaciones' puedes fijar a mano el lugar de una publicación concreta por su id, o poner \"\" para quitarla del mapa. 'pais' es el código de dos letras del país (ES, FR, IT...): sirve para colorear el país en el desafío. En 'visitados_sin_fotos' puedes añadir códigos de países donde has estado aunque no tengas publicaciones.",
  "lugares": [
   {
    "nombre": "Aeropuerto de Gran Canaria",
@@ -7,7 +7,8 @@
     "aeropuerto de gran canaria"
    ],
    "lat": 27.9319,
-   "lon": -15.3866
+   "lon": -15.3866,
+   "pais": "ES"
   },
   {
    "nombre": "Pico de las Nieves, Gran Canaria",
@@ -15,7 +16,8 @@
     "pico de las nieves"
    ],
    "lat": 27.9606,
-   "lon": -15.5714
+   "lon": -15.5714,
+   "pais": "ES"
   },
   {
    "nombre": "Mirador de La Atalaya, Santa Brígida",
@@ -23,7 +25,8 @@
     "mirador de la atalaya"
    ],
    "lat": 28.0465,
-   "lon": -15.474
+   "lon": -15.474,
+   "pais": "ES"
   },
   {
    "nombre": "Valle de San Roque, Gran Canaria",
@@ -31,7 +34,8 @@
     "valle de san roque"
    ],
    "lat": 27.993,
-   "lon": -15.479
+   "lon": -15.479,
+   "pais": "ES"
   },
   {
    "nombre": "Salinetas, Gran Canaria",
@@ -39,7 +43,8 @@
     "salinetas"
    ],
    "lat": 28.0227,
-   "lon": -15.3833
+   "lon": -15.3833,
+   "pais": "ES"
   },
   {
    "nombre": "Telde, Gran Canaria",
@@ -48,7 +53,8 @@
     "telde"
    ],
    "lat": 27.9924,
-   "lon": -15.4192
+   "lon": -15.4192,
+   "pais": "ES"
   },
   {
    "nombre": "Rally Islas Canarias, Gran Canaria",
@@ -56,7 +62,8 @@
     "rallyislascanarias"
    ],
    "lat": 28.0997,
-   "lon": -15.4134
+   "lon": -15.4134,
+   "pais": "ES"
   },
   {
    "nombre": "Barranco de Pecenescal, Fuerteventura",
@@ -64,7 +71,8 @@
     "pecenescal"
    ],
    "lat": 28.089,
-   "lon": -14.356
+   "lon": -14.356,
+   "pais": "ES"
   },
   {
    "nombre": "Fuerteventura",
@@ -72,7 +80,8 @@
     "fuerteventura"
    ],
    "lat": 28.3587,
-   "lon": -14.0537
+   "lon": -14.0537,
+   "pais": "ES"
   },
   {
    "nombre": "Gran Canaria",
@@ -80,7 +89,8 @@
     "gran canaria"
    ],
    "lat": 27.958,
-   "lon": -15.592
+   "lon": -15.592,
+   "pais": "ES"
   },
   {
    "nombre": "Ámsterdam, Países Bajos",
@@ -88,7 +98,8 @@
     "amsterdam"
    ],
    "lat": 52.3676,
-   "lon": 4.9041
+   "lon": 4.9041,
+   "pais": "NL"
   },
   {
    "nombre": "Schagen, Países Bajos",
@@ -96,7 +107,8 @@
     "schagen"
    ],
    "lat": 52.787,
-   "lon": 4.799
+   "lon": 4.799,
+   "pais": "NL"
   },
   {
    "nombre": "Países Bajos",
@@ -105,7 +117,8 @@
     "netherlands"
    ],
    "lat": 52.1326,
-   "lon": 5.2913
+   "lon": 5.2913,
+   "pais": "NL"
   },
   {
    "nombre": "Luxemburgo",
@@ -114,7 +127,8 @@
     "luxembourg"
    ],
    "lat": 49.6116,
-   "lon": 6.1319
+   "lon": 6.1319,
+   "pais": "LU"
   },
   {
    "nombre": "Bruselas, Bélgica",
@@ -123,7 +137,8 @@
     "brussels"
    ],
    "lat": 50.8503,
-   "lon": 4.3517
+   "lon": 4.3517,
+   "pais": "BE"
   },
   {
    "nombre": "Viena, Austria",
@@ -132,7 +147,8 @@
     "vienna"
    ],
    "lat": 48.2082,
-   "lon": 16.3738
+   "lon": 16.3738,
+   "pais": "AT"
   },
   {
    "nombre": "Budapest, Hungría",
@@ -140,7 +156,8 @@
     "budapest"
    ],
    "lat": 47.4979,
-   "lon": 19.0402
+   "lon": 19.0402,
+   "pais": "HU"
   },
   {
    "nombre": "Copenhague, Dinamarca",
@@ -149,7 +166,8 @@
     "copenhagen"
    ],
    "lat": 55.6761,
-   "lon": 12.5683
+   "lon": 12.5683,
+   "pais": "DK"
   },
   {
    "nombre": "Estocolmo, Suecia",
@@ -158,7 +176,8 @@
     "stockholm"
    ],
    "lat": 59.3293,
-   "lon": 18.0686
+   "lon": 18.0686,
+   "pais": "SE"
   },
   {
    "nombre": "Green Lakes, Lituania",
@@ -167,7 +186,8 @@
     "greenlake"
    ],
    "lat": 54.7608,
-   "lon": 25.3247
+   "lon": 25.3247,
+   "pais": "LT"
   },
   {
    "nombre": "Trakai, Lituania",
@@ -175,7 +195,8 @@
     "trakai"
    ],
    "lat": 54.6378,
-   "lon": 24.9343
+   "lon": 24.9343,
+   "pais": "LT"
   },
   {
    "nombre": "Vilna, Lituania",
@@ -184,7 +205,8 @@
     "vilnius"
    ],
    "lat": 54.6872,
-   "lon": 25.2797
+   "lon": 25.2797,
+   "pais": "LT"
   },
   {
    "nombre": "Riga, Letonia",
@@ -192,7 +214,8 @@
     "riga"
    ],
    "lat": 56.9496,
-   "lon": 24.1052
+   "lon": 24.1052,
+   "pais": "LV"
   },
   {
    "nombre": "Varsovia, Polonia",
@@ -201,7 +224,8 @@
     "warsaw"
    ],
    "lat": 52.2297,
-   "lon": 21.0122
+   "lon": 21.0122,
+   "pais": "PL"
   },
   {
    "nombre": "Białka Tatrzańska, Polonia",
@@ -210,7 +234,8 @@
     "zakopane"
    ],
    "lat": 49.3906,
-   "lon": 20.1069
+   "lon": 20.1069,
+   "pais": "PL"
   },
   {
    "nombre": "Lituania",
@@ -219,7 +244,8 @@
     "lithuania"
    ],
    "lat": 55.1694,
-   "lon": 23.8813
+   "lon": 23.8813,
+   "pais": "LT"
   }
  ],
  "publicaciones": {
@@ -233,5 +259,6 @@
   "18048476120074507": "Lituania",
   "17867241453142336": "Riga, Letonia",
   "17849682819112411": "Gran Canaria"
- }
+ },
+ "visitados_sin_fotos": []
 }
