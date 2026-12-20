@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/MarkerCluster.css">
-<link rel="stylesheet" href="estilos.css?v=10">
+<link rel="stylesheet" href="estilos.css?v=11">
 <script>
 // Animación de entrada al abrir la web (no se repite al pasar de una página a otra: ahí ya hay transición).
 document.documentElement.classList.add('entrada');
@@ -33,14 +33,16 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)document.documentElement.c
   <p class="lede" id="mapaLede">Los lugares donde he hecho fotos. Pulsa un punto para ver sus publicaciones.</p>
 </div></section>
 <div class="in vista" role="group" aria-label="Qué resaltar en el mapa"><button class="chip" type="button" data-v="visitados" aria-pressed="true">Visitados</button><button class="chip" type="button" data-v="pendientes" aria-pressed="false">Por visitar</button></div>
-<div id="mapa" class="mapa" role="region" aria-label="Mapa de lugares"></div>
-
-<section class="band desafio" id="desafio" hidden><div class="in">
-  <h2>Desafío: dar la vuelta al mundo</h2>
-  <div class="total"><b id="dNum">0</b><span id="dTxt"></span></div>
-  <div class="prog"><i id="dBar"></i></div>
-  <div class="conts" id="dConts"></div>
-</div></section>
+<div class="mapawrap">
+  <div id="mapa" class="mapa" role="region" aria-label="Mapa de lugares"></div>
+  <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="panel" hidden><span class="rayas" aria-hidden="true"><i></i><i></i><i></i></span><span>Desafío <b id="mBadge"></b></span></button>
+  <aside class="panel" id="panel" hidden aria-label="Desafío: dar la vuelta al mundo">
+    <div class="phead"><h2>Desafío: dar la vuelta al mundo</h2><button type="button" class="pclose" id="pClose" aria-label="Cerrar">✕</button></div>
+    <div class="total"><b id="dNum">0</b><span id="dTxt"></span></div>
+    <div class="prog"><i id="dBar"></i></div>
+    <div class="conts" id="dConts"></div>
+  </aside>
+</div>
 </main>
 
 <footer class="band"><div class="in">
@@ -59,6 +61,7 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)document.documentElement.c
 
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/leaflet.markercluster.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -111,8 +114,11 @@ let capa,modo='visitados',vis=new Set();
 const estilo=f=>{const v=vis.has(f.id),t=f.properties.t;
   if(modo==='visitados')return v?{color:'#8ea2ff',weight:1.2,fillColor:'#8ea2ff',fillOpacity:.38}:{color:'#ffffff',weight:.5,opacity:.12,fillOpacity:0};
   return v?{color:'#8ea2ff',weight:.6,opacity:.4,fillColor:'#8ea2ff',fillOpacity:.08}:t?{color:'#fff',weight:.4,opacity:.1,fillOpacity:0}:{color:'#ffb36b',weight:.8,opacity:.6,fillColor:'#ffb36b',fillOpacity:.22}};
-function desafio(geo,visitados){
+function desafio(topo,visitados){
   vis=visitados;
+  const geo=topojson.feature(topo,topo.objects.countries);
+  // Rusia y Fiyi cruzan el meridiano 180: se pasan sus longitudes negativas al otro lado para que no crucen el mapa.
+  geo.features.forEach(f=>{const g=f.geometry;if(!g)return;(g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(poly=>poly.forEach(r=>{if(r.some((p,i)=>i&&Math.abs(p[0]-r[i-1][0])>180))r.forEach(p=>{if(p[0]<0)p[0]+=360})}))});
   capa=L.geoJSON(geo,{style:estilo,onEachFeature:(f,l)=>{
     l.bindTooltip(`<b>${esc(f.properties.n)}</b><br>${vis.has(f.id)?'✓ Visitado':f.properties.t?'Territorio':'Por visitar'}`,{sticky:true,className:'tip'});
     l.on('click',()=>map.fitBounds(l.getBounds(),{padding:[30,30],maxZoom:7}))}}).addTo(map);
@@ -128,13 +134,18 @@ function desafio(geo,visitados){
     return`<details class="cont"${v.length?' open':''}><summary><span class="cn">${esc(c)}</span><span class="cc">${v.length} / ${fs.length}</span><span class="prog"><i style="transform:scaleX(${v.length/fs.length})"></i></span></summary>
       ${v.length?`<p class="lbl">Visitados</p><div class="ps">${v.map(f=>`<button type="button" class="p si" data-id="${f.id}">✓ ${esc(f.properties.n)}</button>`).join('')}</div>`:''}
       <p class="lbl">Por visitar</p><div class="ps">${p.map(f=>`<button type="button" class="p" data-id="${f.id}">${esc(f.properties.n)}</button>`).join('')}</div></details>`}).join('');
-  document.getElementById('desafio').hidden=false;
+  document.getElementById('mBadge').textContent=`${hechos.length}/${paises.length}`;document.getElementById('menuBtn').hidden=false;
 }
 document.getElementById('dConts').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b||!capa)return;
-  capa.eachLayer(l=>{if(l.feature.id===b.dataset.id){document.getElementById('mapa').scrollIntoView({behavior:'smooth',block:'center'});map.fitBounds(l.getBounds(),{padding:[30,30],maxZoom:6});l.openTooltip(l.getBounds().getCenter())}})});
+  capa.eachLayer(l=>{if(l.feature.id===b.dataset.id){if(matchMedia('(max-width:700px)').matches)abrir(false);map.fitBounds(l.getBounds(),{padding:[30,30],maxZoom:6});l.openTooltip(l.getBounds().getCenter())}})});
 document.querySelector('.vista').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;modo=b.dataset.v;
   document.querySelectorAll('.vista [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(capa)capa.setStyle(estilo);
   if(modo==='pendientes')map.setView([25,10],2);});
+
+const panel=document.getElementById('panel'),menuBtn=document.getElementById('menuBtn');
+function abrir(si){panel.hidden=!si;menuBtn.setAttribute('aria-expanded',si);menuBtn.classList.toggle('on',si)}
+menuBtn.onclick=()=>abrir(panel.hidden);document.getElementById('pClose').onclick=()=>abrir(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!lb.open)abrir(false)});
 
 // Visor como en la galería.
 const lb=document.getElementById('lb'),lbPh=document.getElementById('lbPh'),lbCap=document.getElementById('lbCap');
